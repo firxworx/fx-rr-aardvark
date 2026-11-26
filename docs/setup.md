@@ -77,7 +77,25 @@ Review the lockfile and remove any skills that your project does not need.
 `pnx skills update` updates skills to their latest versions and changes the lockfile. Skills are instructions for
 agents: review the changes before committing them.
 
-Custom skills for the workspace use the `fx-` prefix to namespace them and are committed (refer to `.gitignore`).
+### Custom skills
+
+Custom skills for the workspace use the `cx-` prefix and are committed (refer to `.gitignore`):
+
+- `cx-og-image`: makes the Open Graph image (`apps/web/public/images/og-default.png`) from an HTML template
+
+Each one lives in `.agents/skills/cx-<name>`, the directory that most agents read (Codex, Cursor, Gemini CLI, GitHub
+Copilot, OpenCode, and others). Claude Code reads `.claude/skills`, so it gets a relative symlink, the same layout the
+`skills` CLI uses for the skills it installs:
+
+```sh
+ln -s ../../.agents/skills/cx-<name> .claude/skills/cx-<name>
+```
+
+The `skills` CLI lists custom skills as `untracked` and leaves them alone: `install`, `update`, and `check` only handle
+skills in the lockfile, and `remove --all` skips untracked skills (remove one by name to delete it).
+
+On Windows, git checks out symlinks as plain text files unless symlinks are enabled (`git config core.symlinks true`
+with Developer Mode on): without them, copy the skill directory into `.claude/skills` instead.
 
 If you do not use Claude Code you can safely delete `CLAUDE.md` and the `.claude` directory if they exist.
 

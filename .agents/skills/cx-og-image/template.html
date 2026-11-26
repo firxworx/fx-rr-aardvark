@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        /* a gradient makes the PNG about 10x larger (~340 kB vs ~32 kB) */
+        --background: #10151b;
+        --hairline: rgb(255 255 255 / 0.08);
+        --eyebrow: #9fb0c2;
+        --heading: #f6f8fb;
+        --tagline: #adbaca;
+        --font: Inter, 'Helvetica Neue', 'Segoe UI', Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      /* the render script sets the viewport to the Open Graph size: 1200x630 */
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 88px;
+        background: var(--background);
+        box-shadow: inset 0 0 0 2px var(--hairline);
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .eyebrow {
+        color: var(--eyebrow);
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: 2.5px;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+
+      .brand {
+        margin-top: 34px;
+        color: var(--heading);
+        font-size: 116px;
+        font-weight: 700;
+        letter-spacing: -3px;
+        line-height: 1.05;
+      }
+
+      .tagline {
+        margin-top: 30px;
+        color: var(--tagline);
+        font-size: 34px;
+        line-height: 1.45;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="eyebrow">example.com</p>
+    <h1 class="brand">Acme</h1>
+    <p class="tagline">Freight, forecasting, and fulfilment in one place. Built for teams that ship every day.</p>
+  </body>
+</html>
