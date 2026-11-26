@@ -168,7 +168,7 @@
     // agent instructions and docs are lint-only (not formatted) because biome pads every row of a
     // markdown table to its widest cell (no option to disable) which makes wide tables hard to read
     {
-      "includes": ["**/AGENTS.md", "**/CLAUDE.md", "docs/**", ".claude/**"],
+      "includes": ["**/AGENTS.md", "**/CLAUDE.md", "docs/**", ".agents/**", ".claude/**"],
       "markdown": {
         "formatter": {
           "enabled": false

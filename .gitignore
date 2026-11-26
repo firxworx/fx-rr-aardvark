@@ -9,9 +9,15 @@ apps/web/wrangler.jsonc
 !.claude/agents/
 .claude/settings.local.json
 
-# Allow Custom Skills (fx-* namespace)
-!.agents/skills/fx-*
-!.claude/skills/fx-*
+# Custom Skills (cx-* namespace) are committed; other skills are restored from skills-lock.json
+# git skips the contents of ignored directories, so un-ignore `skills/` first; `.claude/skills/cx-*` are symlinks to
+# `.agents/skills/cx-*` (a symlink is a file to git: no trailing slash)
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/cx-*/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/cx-*
 
 # Docs Drafts & Notes
 /docs/_*/
