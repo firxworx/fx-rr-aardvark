@@ -40,7 +40,6 @@ import {
 } from 'react-router'
 import * as z from 'zod'
 
-import { IS_PROD_BUILD } from '@/constants'
 import { envContext } from '@/context.server'
 import type { ServerEnv } from '@/env.server'
 
@@ -49,6 +48,7 @@ export type AppToastMessage = z.infer<typeof zAppToastMessage>
 
 type AppToastCookieOptions = Partial<SessionIdStorageStrategy['cookie']>
 
+const IS_PROD_BUILD = import.meta.env.PROD
 const TOAST_COOKIE_NAME = 'app_toast_session'
 const FLASH_SESSION = 'flash'
 

@@ -10,8 +10,12 @@ import { nonceContext } from '@/context.server'
 import { NonceContextProvider } from '@/lib/nonce.context'
 import { requestLogging } from '@/lib/request-logging.server'
 
-const logger = createLogger('server')
+/**
+ * Vite development build flag (not to be confused with Cloudflare `ENVIRONMENT`).
+ */
+const IS_DEV_BUILD = import.meta.env.MODE === 'development'
 
+const logger = createLogger('server')
 export const instrumentations = [requestLogging]
 
 /**
@@ -33,8 +37,7 @@ export default async function handleRequest(
   const { nonce } = contextProvider.get(nonceContext)
 
   // add content security policy (CSP) header with nonce value (refer to @workspace/core/csp for the policy)
-  // mode distinguishes vite dev server vs. production builds (not cloudflare environments; see ENVIRONMENT var)
-  const csp = createContentSecurityPolicy({ nonce, isDevelopment: import.meta.env.MODE === 'development' })
+  const csp = createContentSecurityPolicy({ nonce, isDevelopment: IS_DEV_BUILD })
   responseHeaders.set('Content-Security-Policy', serializeContentSecurityPolicy(csp))
 
   /*

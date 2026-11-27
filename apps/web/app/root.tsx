@@ -11,7 +11,7 @@ import type { Route } from './+types/root'
 import { DEFAULT_THEME_MODE } from '@workspace/core/theme'
 import { DocumentSeo, ErrorSeo } from '@workspace/seo'
 import { AnchoredToastProvider, ToastProvider, toastManager } from '@workspace/ui/components/toast'
-import { DEFAULT_LOCALE, IS_DEV_BUILD } from '@/constants'
+import { DEFAULT_LOCALE } from '@/constants'
 import { envContext } from '@/context.server'
 import { AppLayout } from '@/layout/app-layout'
 import { GeneralErrorBoundary, getErrorInfo } from '@/layout/error-boundary'
@@ -26,6 +26,11 @@ import { SEO_CONFIG } from '@/seo'
 // inter @font-face css is bundled into the root route css (rendered by <Links />); see preload in links()
 import '@fontsource-variable/inter'
 import stylesheet from '@/styles/app.css?url'
+
+/**
+ * Vite development build flag (not to be confused with Cloudflare `ENVIRONMENT`).
+ */
+const IS_DEV_BUILD = import.meta.env.DEV
 
 /**
  * Global middleware applied to all routes; `crossOriginMiddleware` (CSRF protection) must be first.
