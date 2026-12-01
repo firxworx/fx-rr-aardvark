@@ -6,7 +6,9 @@ description: Make the 1200x630 Open Graph (social card) PNG of the web app from 
 # Open Graph image
 
 `template.html` (next to this file) is the default design: site host, brand heading, and a 2-line tagline on a dark
-background. The output is `apps/web/public/images/og-default.png`; `image` in `apps/web/app/seo.ts` references it.
+background.
+
+The default output is: `apps/web/public/images/og-default.png`; `image` in `apps/web/app/seo.ts` references the corresponding pathname.
 
 ## Procedure
 
