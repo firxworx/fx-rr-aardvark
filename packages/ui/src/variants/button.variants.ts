@@ -35,7 +35,7 @@ const defaultIconSize = clsx('size-8')
  * light-dark() so there are no `dark:` overrides. Hover states use the opacity modifier as coss-ui does, except for
  * `secondary`: its token is nearly transparent so a lower opacity is not visible.
  *
- * Note `clsx()` is employed for developer ergonomics including intellisense and autocomplete.
+ * Note `clsx()` is used for developer ergonomics including intellisense and autocomplete.
  */
 export const buttonVariants = cva(
   clsx(

@@ -10,7 +10,7 @@ See [docs/styling.md](../docs/styling.md) for details on styling, tokens, light/
 
 All styles are under `src/styles` with global style root: `globals.css`.
 
-Import `shadcn/tailwind.css` adds `shimmer`, `scroll-fade`, `data-*` variants, `accordion` animations.
+The `shadcn/tailwind.css` import adds `shimmer`, `scroll-fade`, `data-*` variants, `accordion` animations.
 
 Reference: https://github.com/shadcn-ui/ui/blob/main/packages/shadcn/src/tailwind.css
 
