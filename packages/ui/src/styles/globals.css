@@ -11,8 +11,8 @@
 @import "./shadcn.css";
 
 /*
- * `@source` paths are relative to this file, not to the app stylesheet that imports it. Tailwind finds an app's own
- * files automatically from the app's Vite root (e.g. `apps/web`); this adds the ui package (`packages/ui/src`).
+ * any `@source` paths are relative to this file; not the app stylesheet that imports it.
+ * tailwind finds an app's files from its Vite root (e.g. `apps/web`); the following adds `packages/ui/src`.
  */
 @source "../**/*.{ts,tsx}";
 
