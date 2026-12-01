@@ -20,7 +20,7 @@ Packages are source-shipped (no build step); no turborepo. Conventions:
 - Package tests live in `test/`, with subfolders that mirror `src/`.
   - Never put tests next to the source: the wildcard `exports` in `packages/ui` would export them.
 
-All packages are under `@workspace/` namespace e.g. `@workspace/ui` for the shared component library.
+All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared component library.
 
 - `packages/core` - shared constants & utilities
 - `packages/logger` - structured logging for server code (LogTape; refer to `docs/logging.md`)
@@ -40,6 +40,7 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 
 ## Styling
 
+- Read `docs/styling.md` before changing global styles, tokens, the theme, or view transitions.
 - Tokens are designed for compatibility with coss-ui and shadcn/ui
 - Tokens use `light-dark()` CSS. One class covers both modes:
   - **Never** write `dark:` color variants unless absolutely necessary.
@@ -50,7 +51,6 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 - Navigation is animated by React `<ViewTransition>` (`RouteTransition` in `apps/web` root).
   - Never use the deprecated react-router `viewTransition` prop/option or call `document.startViewTransition()`.
   - Consider view transitions in any UI/UX work.
-  - See `docs/styling.md`.
 
 ## TypeScript conventions
 
@@ -76,7 +76,8 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 - Import shared components from `@workspace/ui`; do not duplicate components into the app.
 - Consider if coss-ui then shadcn/ui has a component before creating a new one.
 - Validate all input at the boundary with Zod schemas.
-- SEO: set `seo` in a route `handle` or return it from the loader (refer to `docs/seo.md`).
+- SEO: set `seo` in a route `handle` or return it from the loader:
+  - Read `docs/seo.md` before adding a route or changing SEO values
   - Never set SEO tags (title, description, canonical, robots, Open Graph) with a route `meta` export or by rendering
     `<title>`, `<meta>`, or `<link>` elements in routes: they duplicate the tags of `<DocumentSeo />`.
 - Logging: server code uses `createLogger('<name>')` from `@workspace/logger`, never `console`.
@@ -114,7 +115,7 @@ Ask before adding dependencies; weigh the platform against a library:
   - files in `.agents/skills/cx-<name>/` (read by most agents)
   - Claude Code reads `.claude/skills`: add a relative symlink
     `.claude/skills/cx-<name>` → `../../.agents/skills/cx-<name>`
-  - never add them to `skills-lock.json`; refer to `docs/setup.md`
+  - never add them to `skills-lock.json`; read `docs/setup.md` before adding a custom skill
 - Prefer instructions in `SKILL.md` that an agent follows over scripts to maintain; add a script only for work that must
   be exact or repeatable.
 
