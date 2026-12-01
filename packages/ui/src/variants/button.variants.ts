@@ -16,10 +16,10 @@ const defaultIconSize = clsx('size-8')
  * Customized from shadcn/ui defaults with coss-ui compatibility, so components vendored from
  * either library render correctly against this single cva:
  *
- * - all shadcn + coss-ui variant/size names are present; `md`/`icon-md` retained as local
- *   aliases of `default`/`icon` (cva defaults remain variant `primary`, size `md`)
+ * - all shadcn + coss-ui variant/size names are present; local aliases: variant `primary` of `default`,
+ *   sizes `md` of `default` and `icon-md` of `icon` (cva defaults are variant `primary`, size `md`)
  * - `relative` on base: coss-ui's loading indicator is absolutely positioned within the button
- * - `data-loading:*` base styles pair with the custom Button's spin-delayed loading state
+ * - `data-loading:*` base styles pair with the Button's `loading` state (coss-ui)
  * - per-variant `*:data-[slot=button-loading-indicator]:text-*` so the spinner stays visible
  *   while `data-loading:text-transparent` hides the label (spinner inherits currentColor)
  * - `data-pressed:*` alongside `active:*` for Base UI composed triggers (Menu.Trigger, etc.)
@@ -27,13 +27,14 @@ const defaultIconSize = clsx('size-8')
  *
  * Destructive is split by use case:
  *
- * - `destructive`: hard — solid destructive bg with white text (coss-ui / current shadcn style);
- *   this is what vendored components expect when they pass `variant="destructive"`
+ * - `destructive`: hard — solid destructive bg with white text (coss-ui style; shadcn/ui's base-nova
+ *   style uses a soft `bg-destructive/10` tint instead)
  * - `destructive-outline`: coss-ui's outline treatment with destructive hover affordance
  *
  * Colors are coss-ui/shadcn tokens (see shadcn.css) except for links (see palette.css). The tokens are defined with
- * light-dark() so there are no `dark:` overrides. Hover states use the opacity modifier as coss-ui does, except for
- * `secondary`: its token is nearly transparent so a lower opacity is not visible.
+ * light-dark() so there are no `dark:` overrides. Hover states mostly use the opacity modifier as coss-ui does (`ghost`
+ * uses a solid accent fill); `secondary` tints with `secondary-foreground` instead: its token is nearly transparent so
+ * a lower opacity is not visible.
  *
  * Note `clsx()` is used for developer ergonomics including intellisense and autocomplete.
  */
@@ -45,10 +46,10 @@ export const buttonVariants = cva(
     'text-sm font-medium whitespace-nowrap',
     'border-transparent bg-clip-padding',
 
-    // disabled styles (verify vs. forms.css globals to avoid duplication)
+    // disabled styles: forms.css globals apply the same ones; kept so the cva stands alone like shadcn/ui and coss-ui
     'disabled:pointer-events-none disabled:opacity-50',
 
-    // coss-ui loading state (Button sets data-loading + renders the indicator after the spin delay)
+    // coss-ui loading state (Button sets data-loading and renders the indicator over the hidden label)
     'data-loading:select-none data-loading:text-transparent',
 
     // focus styles

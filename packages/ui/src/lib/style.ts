@@ -1,10 +1,5 @@
 import { type CnFunction, createCn } from 'cn/config'
 
-/*
- * Although it is not done here remember that you can also customize class-variance-authority (cva)
- * e.g. https://github.com/piotrkulpinski/openalternative/blob/main/utils/cva.ts
- */
-
 /**
  * Legendary `cn()` utility as popularized by shadcn/ui for intelligently merging TailwindCSS classnames.
  *

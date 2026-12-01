@@ -4,8 +4,8 @@
  * Form controls are styled by `data-slot` so component files can avoid repeating the same styles and
  * to consolidate look-and-feel in one place for consistency and ease of revision.
  *
- * Applies opinionated touch-manipulation on buttons to eliminate 300ms delay on touch-screens;
- * this must be manually changed on a component className if a long-press or context menu is required.
+ * Applies opinionated touch-manipulation on buttons: it disables double-tap to zoom on them so taps respond at once
+ * (browsers already drop the 300ms tap delay on pages with a responsive viewport meta tag).
  *
  * Unsets chrome/webkit autofill styles and reintroduces default pointer cursor on all
  * buttons from earlier versions of tailwind (a common UI/UX choice for web despite
