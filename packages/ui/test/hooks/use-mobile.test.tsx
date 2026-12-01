@@ -3,10 +3,10 @@ import { renderToString } from 'react-dom/server'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { MOBILE_MEDIA_QUERY } from '../src/constants'
-import { useIsMobile } from '../src/hooks/use-mobile'
+import { MOBILE_MEDIA_QUERY } from '../../src/constants'
+import { useIsMobile } from '../../src/hooks/use-mobile'
 
-// pnpm --filter @workspace/ui test test/use-mobile.test.tsx
+// pnpm --filter @workspace/ui test test/hooks/use-mobile.test.tsx
 
 /**
  * jsdom has no `window.matchMedia`: stub one whose `matches` the test controls (jsdom does not evaluate media queries).

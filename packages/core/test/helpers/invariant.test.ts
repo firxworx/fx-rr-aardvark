@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { InvariantAssertionError } from '../src/errors/custom-errors'
-import { invariant, invariantNotFoundResponse, invariantResponse } from '../src/helpers/invariant'
+import { InvariantAssertionError } from '../../src/errors/custom-errors'
+import { invariant, invariantNotFoundResponse, invariantResponse } from '../../src/helpers/invariant'
 
-// pnpm --filter @workspace/core test test/invariant.test.ts
+// pnpm --filter @workspace/core test test/helpers/invariant.test.ts
 
 function catchThrown(callback: () => void): unknown {
   try {

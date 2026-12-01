@@ -3,11 +3,11 @@ import { dirname, join, resolve } from 'node:path'
 import { compile } from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
 
-import { MOBILE_MEDIA_QUERY } from '../src/constants'
+import { MOBILE_MEDIA_QUERY } from '../../src/constants'
 
-const SRC_DIR = join(import.meta.dirname, '../src')
+const SRC_DIR = join(import.meta.dirname, '../../src')
 const STYLES_DIR = join(SRC_DIR, 'styles')
-const NODE_MODULES_DIR = join(import.meta.dirname, '../node_modules')
+const NODE_MODULES_DIR = join(import.meta.dirname, '../../node_modules')
 
 // packages imported by globals.css
 const PACKAGE_STYLESHEETS: Record<string, string> = {

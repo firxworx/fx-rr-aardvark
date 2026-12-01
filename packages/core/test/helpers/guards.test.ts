@@ -12,9 +12,9 @@ import {
   isString,
   isThenable,
   isTimeoutError,
-} from '../src/helpers/guards'
+} from '../../src/helpers/guards'
 
-// pnpm --filter @workspace/core test test/guards.test.ts
+// pnpm --filter @workspace/core test test/helpers/guards.test.ts
 
 /** Error created in a separate realm (V8 context) so that `instanceof Error` is `false`. */
 const crossRealmError: unknown = runInNewContext('new Error("cross realm")')

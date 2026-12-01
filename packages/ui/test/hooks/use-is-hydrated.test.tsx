@@ -3,9 +3,9 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { useIsHydrated } from '../src/hooks/use-is-hydrated'
+import { useIsHydrated } from '../../src/hooks/use-is-hydrated'
 
-// pnpm --filter @workspace/ui test test/use-is-hydrated.test.tsx
+// pnpm --filter @workspace/ui test test/hooks/use-is-hydrated.test.tsx
 
 /** Values from each render of every `Probe`, in order. */
 let renders: boolean[] = []

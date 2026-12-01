@@ -5,9 +5,9 @@ import {
   HTTP_REASON_PHRASES,
   isErrorResponse,
   isKnownHttpStatusCode,
-} from '../src/helpers/http-status'
+} from '../../src/helpers/http-status'
 
-// pnpm --filter @workspace/core test test/http-status.test.ts
+// pnpm --filter @workspace/core test test/helpers/http-status.test.ts
 
 describe('HTTP_REASON_PHRASES', () => {
   it('only contains valid status codes (100-599) with non-empty phrases', () => {
