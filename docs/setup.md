@@ -1,16 +1,47 @@
 # Workspace Setup
 
-## Editor Configuration
+You can set up the workspace manually, with the included setup script, or with an agent skill.
 
-If you use VSCode review `.vscode/settings.json` and customize to your liking (or delete this directory).
+After setup remove the `apps/web/wrangler.jsonc` entry from `.gitignore` and commit this file (the setup script and
+the skill can do this for you).
+
+## Pre-Setup
+
+### Editor Configuration
+
+If you use VSCode review `.vscode/settings.json` and customize to your liking; otherwise you can also safely delete this directory.
+
+Review `.editorconfig` and adjust to your preferences or delete this file.
+
+## Cloudflare Account
+
+This applies to every setup option below.
+
+If your Cloudflare login has access to more than one account, `wrangler` will prompt which account to use for each
+command and will fail where it cannot ask (e.g. CI or an agent).
+
+Set the account ID in one of two ways:
+
+- Add `apps/web/.env` with `CLOUDFLARE_ACCOUNT_ID=<id>` (gitignored: each developer sets their own): `wrangler` loads
+  `.env` and `.env.local` from the directory it runs in into its own environment (the worker only gets names declared
+  under `vars` or `secrets.required`)
+- Add `"account_id": "<id>"` at the top level of `wrangler.jsonc` once setup creates it (committed: everyone on your
+  team and CI use the same account; an account ID is not a secret)
+
+To list the Cloudflare accounts associated with your login run:
+
+```sh
+pnpm --filter web exec wrangler whoami
+```
 
 ## Development Environment
 
-You can set up the workspace manually or use the included setup script.
+Whichever option you use, set each `SITE_URL` var in `wrangler.jsonc` to the URL the app is served from: your custom
+domain, or `https://<worker_name>.<subdomain>.workers.dev` (the preview worker is `<worker_name>-preview`). The
+`wrangler` CLI has no command that shows your `workers.dev` subdomain: find it under Workers & Pages in the Cloudflare
+dashboard, or let the `cx-workspace-setup` skill look it up with the Cloudflare API.
 
-After setup using either method remove `apps/web/wrangler.jsonc` entry from `.gitignore` to commit this file.
-
-### Manual Setup
+### Option 1: Manual Setup
 
 Review and edit the fields in `package.json` including `name`, `description`, `author`, etc.
 
@@ -33,9 +64,9 @@ pnpm install
 pnpm typegen
 ```
 
-### Setup Script
+### Option 2: Setup Script
 
-As an alternative to manual setup you can run the setup script to personalize a fresh clone of this repo.
+The setup script helps automate several manual setup steps. You can run it to personalize a fresh clone of this repo.
 
 The setup script will prompt for workspace name, worker name, site URLs, etc.
 
@@ -46,18 +77,28 @@ pnpm setup:workspace
 
 The script is at `scripts/setup.ts` and does the following:
 
-- `package.json`: set `name` + `description`; remove template `author`.
+- `package.json`: set `name`, `description`, and `author` (a blank description or author keeps the current value)
 - `apps/web/wrangler.jsonc`: create from `apps/web/wrangler.template.jsonc` and set properties
 - `apps/web/.dev.vars`: create from `apps/web/.dev.vars.example`
   - generate a secret for every value with placeholder `__GENERATE_SECRET__`
-- `README.md`: rewrite title and optionally reset git history
+- `README.md`: rewrite title
+- `.gitignore`: optionally remove `apps/web/wrangler.jsonc` so it can be committed
+- optionally reset git history
 
 Existing files are never overwritten without `--force` (which writes a `.bak` first) so the script is safe to re-run.
 
-Pass `--yes` (with `--name`, `--worker`, `--site-url`, ...) to run unattended; or `--help` to view all options flags.
+Pass `--yes` (with `--name`, `--worker`, `--site-url`, ...) to run unattended; or `--help` to view all option flags.
 
-Ensure the `SITE_URL` var in `wrangler.jsonc` is in the correct format: `https://<worker_name>.<subdomain>.workers.dev`.
-This step is necessary because there is currently no way for the `wrangler` CLI to determine your `workers.dev` subdomain prior to publishing.
+### Option 3: Agent Workspace Setup Skill
+
+Ask your agent to set up the workspace: the `cx-workspace-setup` skill asks for each value (workspace and app name,
+description, worker name, Cloudflare account, production and preview URLs or a custom domain), shows the planned
+changes, and applies them after you confirm.
+
+The skill runs the setup script, plus sets `APP_NAME` and the default description, adds a custom domain route,
+and lists what is left to do (refer to [checklist.md](./checklist.md)).
+
+You can safely run the skill again, e.g. to change the worker name or a domain later.
 
 ## Agent Skills
 
@@ -82,6 +123,7 @@ agents: review the changes before committing them.
 Custom skills for the workspace use the `cx-` prefix and are committed (refer to `.gitignore`):
 
 - `cx-og-image`: makes the Open Graph image (`apps/web/public/images/og-default.png`) from an HTML template
+- `cx-workspace-setup`: sets up the template for a new project (refer to [Option 3](#option-3-agent-workspace-setup-skill))
 
 Each one lives in `.agents/skills/cx-<name>`, the directory that most agents read (Codex, Cursor, Gemini CLI, GitHub
 Copilot, OpenCode, and others). Claude Code reads `.claude/skills`, so it gets a relative symlink, the same layout the

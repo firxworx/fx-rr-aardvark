@@ -6,11 +6,12 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 
 ## Project Identity
 
-- [ ] Run the setup script or complete the manual steps in [setup.md](./setup.md)
-- [ ] Commit `apps/web/wrangler.jsonc` (remove it from `.gitignore`)
+- [ ] Run the setup script, or the `cx-workspace-setup` skill, or complete the manual steps in [setup.md](./setup.md)
+- [ ] Commit `apps/web/wrangler.jsonc` (remove it from `.gitignore`; setup can do it)
 - [ ] Set the app name in `apps/web/app/constants.ts` and the default title, description, and share image in
   `apps/web/app/seo.ts` (refer to [seo.md](./seo.md))
 - [ ] Replace favicons, touch icon, and `public/images/og-default.png`
+  - The custom agent skill `cx-og-image` can generate an OG image based on the `template.html` included with the skill.
 - [ ] Remove demo content: home page, example route, GitHub link
 - [ ] Review locale (`DEFAULT_LOCALE`)
 - [ ] Review `compatibility_date` in `wrangler.jsonc`; it cannot be later than the installed `wrangler` supports
