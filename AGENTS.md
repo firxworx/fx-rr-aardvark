@@ -91,6 +91,16 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 - Do not add dependencies without asking; prefer platform solutions.
 - Dependency versions are managed with pnpm catalog and enforced with `syncpack`.
 
+## Agent skills
+
+- Skills in `.agents/skills` and `.claude/skills` are gitignored and restored from `skills-lock.json` (`skills` CLI).
+- Custom skills for this repo use the `cx-` prefix and are committed (`.gitignore` exceptions):
+  - files in `.agents/skills/cx-<name>/` (read by most agents)
+  - Claude Code reads `.claude/skills`: add a relative symlink `.claude/skills/cx-<name>` → `../../.agents/skills/cx-<name>`
+  - never add them to `skills-lock.json`; refer to `docs/setup.md`
+- Prefer instructions in `SKILL.md` that an agent follows over scripts to maintain; add a script only for work that must
+  be exact or repeatable.
+
 ## Markdown
 
 - Biome formats and lints Markdown and YAML.

@@ -53,7 +53,8 @@ See [AGENTS.md#layout](./AGENTS.md#layout) for details on the workspace layout a
 
 If you use VSCode review `.vscode/settings.json`; customize to your liking (or delete this directory).
 
-You can set up the workspace manually or use the included setup script: `pnpm setup:workspace`.
+You can set up the workspace manually, use the included setup script (`pnpm setup:workspace`), or ask your agent to
+set it up with the included `cx-workspace-setup` skill.
 
 The setup guide covers important points about working with this workspace and customizing it for your project:
 

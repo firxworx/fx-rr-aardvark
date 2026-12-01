@@ -1,9 +1,10 @@
 import { href } from 'react-router'
 
-export const IS_DEV_BUILD = import.meta.env.DEV
-export const IS_PROD_BUILD = import.meta.env.PROD
-
+/**
+ * App name for titles, meta, and displayed in layout header.
+ */
 export const APP_NAME = 'Acme'
+
 export const DEFAULT_LOCALE = 'en' as const
 
 export const MAIN_ELEMENT_ID = 'main'

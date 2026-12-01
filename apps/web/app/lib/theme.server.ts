@@ -1,7 +1,8 @@
 import { createCookie } from 'react-router'
 
 import { DEFAULT_THEME_MODE, THEME_COOKIE_NAME, type ThemeMode, zThemeMode } from '@workspace/core/theme'
-import { IS_PROD_BUILD } from '@/constants'
+
+const IS_PROD_BUILD = import.meta.env.PROD
 
 /**
  * Cookie (react-router) to store and persist theme preference across sessions.

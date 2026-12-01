@@ -1,7 +1,8 @@
 import type { Route } from './+types/robots[.]txt'
 
-import { IS_PROD_BUILD } from '@/constants'
 import { envContext } from '@/context.server'
+
+const IS_PROD_BUILD = import.meta.env.PROD
 
 // set 1 hour as crawlers do not require fresher robots rules
 const CACHE_CONTROL = 'public, max-age=3600'

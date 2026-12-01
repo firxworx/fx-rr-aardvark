@@ -3,10 +3,12 @@
  *
  * Personalizes the workspace (name, description, author), creates `apps/web/wrangler.jsonc` from
  * `apps/web/wrangler.template.jsonc`, and creates `apps/web/.dev.vars` from `.dev.vars.example`
- * with freshly generated secrets.
+ * with freshly generated secrets. Optionally removes `apps/web/wrangler.jsonc` from `.gitignore`
+ * so the project can commit it.
  *
  * Existing files are never overwritten unless `--force` is passed (which writes a `.bak` copy
- * first), so the script is safe to re-run.
+ * first), and the description and author are kept unless new values are given, so the script is
+ * safe to re-run.
  *
  * Usage:
  *   pnpm setup:workspace
@@ -15,12 +17,14 @@
  *
  * Flags:
  *   --name=<name>          workspace name for package.json (default: directory name)
- *   --description=<text>   package.json description (default: empty)
- *   --author=<text>        package.json author (default: field removed)
+ *   --description=<text>   package.json description (default: keep the current description)
+ *   --author=<text>        package.json author; empty removes the field (default: keep the current author)
  *   --worker=<name>        cloudflare worker name (default: <name>-web)
- *   --site-url=<url>       production SITE_URL (default: https://<worker>.workers.dev)
+ *   --site-url=<url>       production SITE_URL (default: https://<worker>.workers.dev: add your account subdomain)
  *   --preview-site-url=<url>
  *                          preview SITE_URL (default: derived from worker name and SITE_URL)
+ *   --commit-wrangler-config
+ *                          remove apps/web/wrangler.jsonc from .gitignore so it can be committed
  *   --reset-git            reinitialize git history (destructive: deletes .git)
  *   --force                overwrite existing wrangler.jsonc / .dev.vars (backed up to *.bak)
  *   --yes                  non-interactive: accept flags and defaults without prompting
@@ -56,18 +60,29 @@ const PACKAGE_NAME_REGEX = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._
 /** Cloudflare worker script name rules. */
 const WORKER_NAME_REGEX = /^[a-z0-9][a-z0-9-]{0,62}$/
 
+/** A workers.dev host without the account subdomain (`<worker>.workers.dev`), which is never a real URL. */
+const WORKERS_DEV_WITHOUT_SUBDOMAIN_REGEX = /^[^.]+\.workers\.dev$/
+
+/** `.gitignore` entry of the template that keeps its own `wrangler.jsonc` out of the repository. */
+const WRANGLER_CONFIG_IGNORE_ENTRY = 'apps/web/wrangler.jsonc'
+
+/** `.gitignore` heading of the template section that holds `WRANGLER_CONFIG_IGNORE_ENTRY`. */
+const TEMPLATE_IGNORE_HEADING = '# Workspace Template'
+
 const MAX_PACKAGE_NAME_LENGTH = 214
 
 const USAGE = `
 Usage: pnpm setup:workspace [flags]
 
   --name=<name>          workspace name for package.json (default: directory name)
-  --description=<text>   package.json description (default: empty)
-  --author=<text>        package.json author (default: field removed)
+  --description=<text>   package.json description (default: keep the current description)
+  --author=<text>        package.json author; empty removes the field (default: keep the current author)
   --worker=<name>        cloudflare worker name (default: <name>-web)
-  --site-url=<url>       production SITE_URL (default: https://<worker>.workers.dev)
+  --site-url=<url>       production SITE_URL (default: https://<worker>.workers.dev: add your account subdomain)
   --preview-site-url=<url>
                          preview SITE_URL (default: derived from worker name and SITE_URL)
+  --commit-wrangler-config
+                         remove apps/web/wrangler.jsonc from .gitignore so it can be committed
   --reset-git            reinitialize git history (destructive: deletes .git)
   --force                overwrite existing wrangler.jsonc / .dev.vars (backed up to *.bak)
   --yes                  non-interactive: accept flags and defaults without prompting
@@ -76,11 +91,14 @@ Usage: pnpm setup:workspace [flags]
 
 interface SetupAnswers {
   workspaceName: string
-  description: string
-  author: string
+  /** `undefined` keeps the current description. */
+  description: string | undefined
+  /** `undefined` keeps the current author; an empty string removes the field. */
+  author: string | undefined
   workerName: string
   siteUrl: string
   previewSiteUrl: string
+  isCommitWranglerConfig: boolean
   isResetGit: boolean
 }
 
@@ -197,24 +215,75 @@ function withDefault(value: string | undefined, defaultValue: string): string {
   return value === undefined || value.trim().length === 0 ? defaultValue : value
 }
 
+/** Resolves blank prompt input to `undefined` (keep the current value). */
+function blankToUndefined(value: string | undefined): string | undefined {
+  const trimmed = value?.trim() ?? ''
+
+  return trimmed.length === 0 ? undefined : trimmed
+}
+
+function readPackageJson(packageJsonPath: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(packageJsonPath, 'utf8')) as Record<string, unknown>
+}
+
+/** Returns whether `.gitignore` still ignores `apps/web/wrangler.jsonc`. */
+function isWranglerConfigIgnored(gitignorePath: string): boolean {
+  if (!existsSync(gitignorePath)) {
+    return false
+  }
+
+  return readFileSync(gitignorePath, 'utf8')
+    .split('\n')
+    .some((line) => line.trim() === WRANGLER_CONFIG_IGNORE_ENTRY)
+}
+
+/**
+ * Returns next steps for site URLs written to a new `wrangler.jsonc`: a workers.dev URL needs the account subdomain,
+ * and a custom domain needs a route.
+ */
+function getSiteUrlNextSteps(answers: SetupAnswers): string[] {
+  const steps: string[] = []
+  const hostnames = [answers.siteUrl, answers.previewSiteUrl].map((siteUrl) => new URL(siteUrl).hostname)
+
+  if (hostnames.some((hostname) => WORKERS_DEV_WITHOUT_SUBDOMAIN_REGEX.test(hostname))) {
+    steps.push(
+      'Add your account subdomain to SITE_URL in apps/web/wrangler.jsonc: https://<worker>.<subdomain>.workers.dev',
+    )
+  }
+
+  const [productionHostname] = hostnames
+
+  if (productionHostname !== undefined && !productionHostname.endsWith('.workers.dev')) {
+    steps.push(
+      `Add ${productionHostname} as a custom domain (routes) in apps/web/wrangler.jsonc (see docs/checklist.md)`,
+    )
+  }
+
+  return steps
+}
+
 /** Generates a base64 secret suitable for cookie/session signing. */
 function generateSecret(): string {
   return randomBytes(SECRET_BYTE_LENGTH).toString('base64')
 }
 
 /**
- * Updates the root `package.json` with the given identity.
- * An empty author removes the field entirely; key order is preserved.
+ * Updates the root `package.json` with the given identity; key order is preserved.
+ * An undefined description or author is kept as is; an empty author removes the field.
  */
 function applyPackageJson(packageJsonPath: string, answers: SetupAnswers): StepResult {
-  const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as Record<string, unknown>
+  const packageJson = readPackageJson(packageJsonPath)
+  const hasAuthor = packageJson.author !== undefined
 
   packageJson.name = answers.workspaceName
-  packageJson.description = answers.description
 
-  if (answers.author.length > 0) {
+  if (answers.description !== undefined) {
+    packageJson.description = answers.description
+  }
+
+  if (answers.author !== undefined && answers.author.length > 0) {
     packageJson.author = answers.author
-  } else {
+  } else if (answers.author !== undefined) {
     delete packageJson.author
   }
 
@@ -222,7 +291,7 @@ function applyPackageJson(packageJsonPath: string, answers: SetupAnswers): StepR
 
   return {
     label: 'package.json',
-    detail: `name: ${answers.workspaceName}${answers.author.length > 0 ? '' : ' (author removed)'}`,
+    detail: `name: ${answers.workspaceName}${hasAuthor && answers.author === '' ? ' (author removed)' : ''}`,
     isApplied: true,
   }
 }
@@ -346,6 +415,41 @@ function applyReadmeTitle(readmePath: string, workspaceName: string): StepResult
   return { label, detail: `title set to ${workspaceName}`, isApplied: true }
 }
 
+/**
+ * Removes `apps/web/wrangler.jsonc` from `.gitignore` so the project can commit it; also removes the template heading
+ * (and the blank line after it) when the entry is the only line under it.
+ */
+function applyGitignore(gitignorePath: string): StepResult {
+  const label = '.gitignore'
+
+  if (!existsSync(gitignorePath)) {
+    return { label, detail: 'skipped: not found', isApplied: false }
+  }
+
+  const lines = readFileSync(gitignorePath, 'utf8').split('\n')
+  const index = lines.findIndex((line) => line.trim() === WRANGLER_CONFIG_IGNORE_ENTRY)
+
+  if (index === -1) {
+    return { label, detail: `skipped: ${WRANGLER_CONFIG_IGNORE_ENTRY} is not ignored`, isApplied: false }
+  }
+
+  const nextLine = lines[index + 1]
+  const isNextLineBlank = nextLine === undefined || nextLine.trim().length === 0
+  const isOnlyEntryUnderHeading = index > 0 && lines[index - 1]?.trim() === TEMPLATE_IGNORE_HEADING && isNextLineBlank
+
+  if (isOnlyEntryUnderHeading) {
+    // the last element is empty when the file ends with a newline: keep it
+    const hasBlankLineAfter = nextLine !== undefined && index + 1 < lines.length - 1
+    lines.splice(index - 1, hasBlankLineAfter ? 3 : 2)
+  } else {
+    lines.splice(index, 1)
+  }
+
+  writeFileSync(gitignorePath, lines.join('\n'), 'utf8')
+
+  return { label, detail: `${WRANGLER_CONFIG_IGNORE_ENTRY} removed: commit it`, isApplied: true }
+}
+
 /** Deletes the template's git history and initializes a fresh repository with everything staged. */
 function applyGitReset(workspaceRoot: string): StepResult {
   const label = 'git history'
@@ -395,6 +499,7 @@ async function main(): Promise<void> {
       worker: { type: 'string' },
       'site-url': { type: 'string' },
       'preview-site-url': { type: 'string' },
+      'commit-wrangler-config': { type: 'boolean' },
       'reset-git': { type: 'boolean' },
       force: { type: 'boolean' },
       yes: { type: 'boolean' },
@@ -414,11 +519,17 @@ async function main(): Promise<void> {
   const configPath = join(workspaceRoot, 'apps/web/wrangler.jsonc')
   const examplePath = join(workspaceRoot, 'apps/web/.dev.vars.example')
   const devVarsPath = join(workspaceRoot, 'apps/web/.dev.vars')
+  const gitignorePath = join(workspaceRoot, '.gitignore')
 
   const isForce = values.force === true
   const isNonInteractive = values.yes === true
   const hasGitRepository = existsSync(join(workspaceRoot, '.git'))
   const isWranglerConfigNeeded = !existsSync(configPath) || isForce
+  const isCommitWranglerConfigFlag = values['commit-wrangler-config'] === true
+
+  const packageJson = readPackageJson(packageJsonPath)
+  const currentDescription = typeof packageJson.description === 'string' ? packageJson.description : ''
+  const hasAuthor = packageJson.author !== undefined
 
   const defaultWorkspaceName = basename(workspaceRoot)
 
@@ -443,11 +554,12 @@ async function main(): Promise<void> {
 
     answers = {
       workspaceName,
-      description: values.description ?? '',
-      author: values.author ?? '',
+      description: values.description?.trim(),
+      author: values.author?.trim(),
       workerName,
       siteUrl,
       previewSiteUrl: flagPreviewSiteUrl ?? getDefaultPreviewSiteUrl(workerName, siteUrl),
+      isCommitWranglerConfig: isCommitWranglerConfigFlag,
       isResetGit: values['reset-git'] === true && hasGitRepository,
     }
   } else {
@@ -463,19 +575,24 @@ async function main(): Promise<void> {
       }))
 
     const description =
-      values.description ??
-      (await promptText({
-        message: 'Description (blank to leave empty)',
-        defaultValue: '',
-      }))
+      values.description?.trim() ??
+      blankToUndefined(
+        await promptText({
+          message:
+            currentDescription.length > 0 ? 'Description (blank to keep the current one)' : 'Description (optional)',
+          ...(currentDescription.length > 0 ? { placeholder: currentDescription } : {}),
+        }),
+      )
 
+    // to remove an author pass `--author=` (an empty value)
     const author =
-      values.author ??
-      (await promptText({
-        message: 'Author (blank to remove the field)',
-        placeholder: 'Ada Lovelace <ada@example.com> (https://example.com)',
-        defaultValue: '',
-      }))
+      values.author?.trim() ??
+      blankToUndefined(
+        await promptText({
+          message: hasAuthor ? 'Author (blank to keep the current author)' : 'Author (optional)',
+          placeholder: 'Ada Lovelace <ada@example.com> (https://example.com)',
+        }),
+      )
 
     const defaultWorkerName = `${workspaceName}-web`
 
@@ -516,6 +633,14 @@ async function main(): Promise<void> {
           })
         : defaultPreviewSiteUrl)
 
+    const isCommitWranglerConfig =
+      isCommitWranglerConfigFlag ||
+      (isWranglerConfigIgnored(gitignorePath) &&
+        (await promptConfirm({
+          message: `Commit ${WRANGLER_CONFIG_IGNORE_ENTRY}? (removes it from .gitignore)`,
+          initialValue: true,
+        })))
+
     const isResetGit =
       hasGitRepository &&
       (values['reset-git'] === true ||
@@ -524,15 +649,31 @@ async function main(): Promise<void> {
           initialValue: false,
         })))
 
-    answers = { workspaceName, description, author, workerName, siteUrl, previewSiteUrl, isResetGit }
+    answers = {
+      workspaceName,
+      description,
+      author,
+      workerName,
+      siteUrl,
+      previewSiteUrl,
+      isCommitWranglerConfig,
+      isResetGit,
+    }
   }
+
+  const wranglerConfigResult = applyWranglerConfig(templatePath, configPath, answers, isForce)
 
   const results: StepResult[] = [
     applyPackageJson(packageJsonPath, answers),
-    applyWranglerConfig(templatePath, configPath, answers, isForce),
+    wranglerConfigResult,
     applyDevVars(examplePath, devVarsPath, isForce),
     applyReadmeTitle(readmePath, answers.workspaceName),
   ]
+
+  // before a git reset, which stages every file that is not ignored
+  if (answers.isCommitWranglerConfig) {
+    results.push(applyGitignore(gitignorePath))
+  }
 
   if (answers.isResetGit) {
     results.push(applyGitReset(workspaceRoot))
@@ -549,6 +690,7 @@ async function main(): Promise<void> {
     'pnpm typegen',
     'pnpm dev',
     'Review apps/web/wrangler.jsonc for your Cloudflare account settings',
+    ...(wranglerConfigResult.isApplied ? getSiteUrlNextSteps(answers) : []),
   ]
     .map((step) => `- ${step}`)
     .join('\n')

@@ -1,5 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
+import { APP_NAME } from '@/constants'
+
 /**
  * Count elements in `<head>` that match a selector (React hoists title, meta, and link tags of components there).
  */
@@ -34,7 +36,7 @@ test('home page HTML has one set of SEO tags with absolute URLs and JSON-LD', as
 test('route handle sets the title, description, and canonical URL', async ({ request }) => {
   const html = await (await request.get('/example?utm_source=test')).text()
 
-  expect(html).toContain('<title>Example | Acme</title>')
+  expect(html).toContain(`<title>Example | ${APP_NAME}</title>`)
   expect(html).toContain('<meta property="og:title" content="Example"/>')
   // the query string is not part of the canonical URL
   expect(getAttribute(html, /<link rel="canonical" href="([^"]+)"/)).toMatch(/^https:\/\/[^/]+\/example$/)
@@ -45,7 +47,7 @@ test('error pages are noindex without a canonical URL or Open Graph tags', async
   const html = await response.text()
 
   expect(response.status()).toBe(404)
-  expect(html).toContain('<title>404 Not Found | Acme</title>')
+  expect(html).toContain(`<title>404 Not Found | ${APP_NAME}</title>`)
   expect(html).toContain('<meta name="robots" content="noindex"/>')
   expect(html).not.toContain('rel="canonical"')
   expect(html).not.toContain('og:')
@@ -73,7 +75,7 @@ test('keeps one set of tags after hydration and client navigation', async ({ pag
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Example' }).click()
 
-  await expect(page).toHaveTitle('Example | Acme')
+  await expect(page).toHaveTitle(`Example | ${APP_NAME}`)
   await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute('href', /\/example$/)
   await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', /\/example$/)
   expect(await countInHead(page, 'title')).toBe(1)
@@ -87,7 +89,7 @@ test('replaces the tags of the page with those of the error page on a failed nav
   await page.goto('/', { waitUntil: 'networkidle' })
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Example' }).click()
 
-  await expect(page).toHaveTitle('500 Internal Server Error | Acme')
+  await expect(page).toHaveTitle(`500 Internal Server Error | ${APP_NAME}`)
   expect(await countInHead(page, 'title')).toBe(1)
   expect(await countInHead(page, 'meta[name="robots"]')).toBe(1)
   expect(await countInHead(page, 'link[rel="canonical"]')).toBe(0)

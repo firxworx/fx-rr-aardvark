@@ -4,13 +4,25 @@ import { createRequestHandler, RouterContextProvider } from 'react-router'
 import { createCspNonce } from '@workspace/core/csp'
 import { applySecurityHeaders } from '@workspace/core/security-headers'
 import { configureLogging } from '@workspace/logger/configure'
-import { IS_DEV_BUILD } from '@/constants'
 import { cloudflareContext, envContext, nonceContext } from '@/context.server'
 import { parseEnv } from '@/env.server'
 
-// validate environment variables at startup: a deploy with invalid values fails (error 10021)
-// only the log level is kept: it applies until the isolate is replaced, so a change to LOG_LEVEL may not apply to every
-// request at once
+/**
+ * Vite development build flag (not to be confused with Cloudflare `ENVIRONMENT`).
+ */
+const IS_DEV_BUILD = import.meta.env.DEV
+
+/*
+ * Parse and validate environment variables at startup so invalid values fail deployment (error 10021).
+ *
+ * Only `LOG_LEVEL` is extracted and used here; this effectively caches it for the lifetime of the isolate.
+ * A caveat of this approach is that any changes to worker `LOG_LEVEL` will not take full effect until all
+ * live isolates are replaced.
+ *
+ * In general the application should only consume environment variables on a request-level basis
+ * (e.g. via react-router `envContext` which is set below) to ensure any changes to environment variables
+ * (such as key rotation) have immediate effect.
+ */
 const { LOG_LEVEL } = parseEnv(cloudflareEnv)
 
 configureLogging({ level: LOG_LEVEL, format: IS_DEV_BUILD ? 'dev' : 'json' })
