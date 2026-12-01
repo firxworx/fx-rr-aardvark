@@ -14,11 +14,6 @@ Refer to [docs/seo.md](../../docs/seo.md) for usage.
 - `getCanonicalUrl()`, `stripTrailingSlashes()`: URL helpers (e.g. for a sitemap or redirects)
 - types: `SeoConfig` (site-wide values), `SeoHandle` and `RouteSeoInput` (values of routes)
 
-## Conventions
-
-- relative imports between files in `src/` without a file extension
-- tests live in `test/` and are type checked: run with `pnpm --filter @workspace/seo test`
-
 ## Implementation
 
 The implementation uses React 19 `<title>`, `<meta>`, and `<link>` elements, which React hoists into `<head>`, and

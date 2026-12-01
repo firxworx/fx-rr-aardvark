@@ -13,11 +13,16 @@ App:
 - `apps/web` — React Router v8 (framework mode, SSR) on Cloudflare Workers
 - `apps/web/workers/app.ts` - worker entry point
 
-Packages are source-shipped (no build step); no turborepo.
+Packages are source-shipped (no build step); no turborepo. Conventions:
+
+- In packages, files and folders prefixed with `_` are excluded from type checking per tsconfig (work in progress).
+- Relative imports have no file extension (`.ts` compiles, but don't use it).
+- Package tests live in `test/`, with subfolders that mirror `src/`.
+  - Never put tests next to the source: the wildcard `exports` in `packages/ui` would export them.
 
 All packages are under `@workspace/` namespace e.g. `@workspace/ui` for the shared component library.
 
-- `packages/core` - shared utilities
+- `packages/core` - shared constants & utilities
 - `packages/logger` - structured logging for server code (LogTape; refer to `docs/logging.md`)
 - `packages/seo` - SEO tags (title, canonical, Open Graph, JSON-LD) from route values (refer to `docs/seo.md`)
 - `packages/ui` - reusable UI components and global styles (tailwindcss v4)
@@ -40,12 +45,12 @@ Deploys via wrangler; app has `wrangler.jsonc`.
   - **Never** write `dark:` color variants unless absolutely necessary.
   - Non-color `dark:` variants (rare) are allowed.
   - Any use of `dark:` should be flagged in your summary.
-- Always prefer Tailwind logical property utilities (`ms-`, `me-`, `ps-`,
-  `pe-`, `start-`, `end-`) instead of physical ones (`ml-`, `mr-`, `pl-`,
-  `pr-`, `left-`, `right-`).
-- Navigation is animated by React `<ViewTransition>` (`RouteTransition` in `apps/web` root). Never use the deprecated
-  react-router `viewTransition` prop/option or call `document.startViewTransition()`. Consider view transitions in any
-  UI/UX work. See `docs/styling.md`.
+- Always prefer Tailwind logical property utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) instead of physical
+  ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`).
+- Navigation is animated by React `<ViewTransition>` (`RouteTransition` in `apps/web` root).
+  - Never use the deprecated react-router `viewTransition` prop/option or call `document.startViewTransition()`.
+  - Consider view transitions in any UI/UX work.
+  - See `docs/styling.md`.
 
 ## TypeScript conventions
 
@@ -54,8 +59,8 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 - Full parameter names: `event` vs. `e`, `error` vs. `e` or `err`
 - 2-space indentation
 - zod v4 schema names prefixed with `z` (e.g. `zUserProfile`)
-- zod v4 namespace import: `import * as z from 'zod'` (not `import { z }` or a default import) per zod docs;
-  - bundlers can tree-shake a namespace import but not the `z` object
+- zod v4 namespace import: `import * as z from 'zod'` (not `import { z }` or a default import) per zod docs
+  - bundlers can tree-shake namespace imports, not the `z` object
 - Formatting/linting is Biome (incl. Markdown and YAML) — do not add ESLint/Prettier config
 
 ## `apps/web`
@@ -86,17 +91,29 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 - Never create `apps/web/public/assets`: `/assets/` is reserved for hashed build output and cached as immutable. Use
   another directory such as `public/images`.
 
-## General
+## Dependencies
 
-- Do not add dependencies without asking; prefer platform solutions.
-- Dependency versions are managed with pnpm catalog and enforced with `syncpack`.
+Dependency versions are managed with pnpm catalog and checked with `syncpack`.
+
+Ask before adding dependencies; weigh the platform against a library:
+
+- Use the platform when it covers the need: Web APIs available in Workers (and widely supported browsers for client
+  code) with no polyfill or glue code.
+- Otherwise recommend a library rather than hand-rolling a substitute to avoid asking, especially for problems that
+  are hard to get right (accessibility, dates and time zones, parsing, security) or code that would need its own
+  tests to trust.
+- Recommend libraries that are widely used and maintained (prefer a release within about a year unless it is highly
+  stable), ship their own types, are ESM, work in Workers (or browsers for client code), have a permissive license and
+  few dependencies of their own. Prefer libraries the stack already uses.
+- In the recommendation, say why and what the platform-only alternative would cost.
 
 ## Agent skills
 
 - Skills in `.agents/skills` and `.claude/skills` are gitignored and restored from `skills-lock.json` (`skills` CLI).
 - Custom skills for this repo use the `cx-` prefix and are committed (`.gitignore` exceptions):
   - files in `.agents/skills/cx-<name>/` (read by most agents)
-  - Claude Code reads `.claude/skills`: add a relative symlink `.claude/skills/cx-<name>` → `../../.agents/skills/cx-<name>`
+  - Claude Code reads `.claude/skills`: add a relative symlink
+    `.claude/skills/cx-<name>` → `../../.agents/skills/cx-<name>`
   - never add them to `skills-lock.json`; refer to `docs/setup.md`
 - Prefer instructions in `SKILL.md` that an agent follows over scripts to maintain; add a script only for work that must
   be exact or repeatable.
