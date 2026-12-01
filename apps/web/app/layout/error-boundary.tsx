@@ -1,8 +1,8 @@
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
+import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { MehIcon } from 'lucide-react'
 import * as z from 'zod'
 
-import { buttonVariants } from '@workspace/ui/variants/button.variants'
+import { ButtonLink } from '@workspace/ui/components/button-link'
 import { MAIN_ELEMENT_ID } from '@/constants'
 import { LayoutContainer } from '@/layout/app-layout'
 
@@ -117,9 +117,7 @@ function ErrorDisplay({ message, detail }: ErrorInfo): React.JSX.Element {
           {detail !== '' && <p className="text-base text-muted-foreground text-pretty">{detail}</p>}
         </div>
 
-        <Link to="/" className={buttonVariants()}>
-          Back to home
-        </Link>
+        <ButtonLink to="/">Back to home</ButtonLink>
       </div>
     </main>
   )

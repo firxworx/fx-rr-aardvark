@@ -25,7 +25,7 @@
     "packages/ui": {
       "includeEntryExports": true,
       "project": ["**/*.{ts,tsx,css}"],
-      "ignoreDependencies": ["@tailwindcss/postcss", "@workspace/core", "react-router", "zod"]
+      "ignoreDependencies": ["@tailwindcss/postcss", "@workspace/core", "zod"]
     }
   },
   // ignore entries are resolved from the repo root
