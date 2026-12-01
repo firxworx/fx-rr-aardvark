@@ -48,6 +48,8 @@ export const buttonVariants = cva(
 
     // disabled styles: forms.css globals apply the same ones; kept so the cva stands alone like shadcn/ui and coss-ui
     'disabled:pointer-events-none disabled:opacity-50',
+    // `aria-disabled` without `disabled`: buttons focusable while disabled (e.g. loading) and disabled links
+    'aria-disabled:pointer-events-none aria-disabled:opacity-50',
 
     // coss-ui loading state (Button sets data-loading and renders the indicator over the hidden label)
     'data-loading:select-none data-loading:text-transparent',
