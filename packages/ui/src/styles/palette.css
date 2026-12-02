@@ -4,7 +4,7 @@
  * Names have a `P-` (palette) prefix and follow the shadcn convention: `x` is a surface color and `x-foreground` is the
  * color of text and icons on it. coss-ui and shadcn/ui tokens are in shadcn.css and keep their own names.
  *
- * Tailwind ignores names that are not defined and does not report them (refer to test/tokens.test.ts).
+ * Tailwind ignores names that are not defined and does not report them (refer to `test/styles/tokens.test.ts`).
  *
  * Colors are defined using oklch color space and oklab is used for color-mix().
  */

@@ -15,10 +15,3 @@ browsers and Cloudflare Workers (with `nodejs_compat`).
 - `@workspace/core/theme`: theme mode schema and conventions shared by the server and client
 
 Refer to the `exports` entry in `package.json` and the source in `src/`.
-
-## Conventions
-
-- relative imports between files in `src/` without a file extension
-- folders with an `index.ts` barrel are exported as a single entry (e.g. `errors/`, `helpers/`)
-- files and folders prefixed with `_` are private/work in progress and excluded from type checking
-- tests live in `test/` and are type checked: run with `pnpm --filter @workspace/core test`

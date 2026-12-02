@@ -5,9 +5,9 @@ import {
   DataIntegrityError,
   DataNotFoundError,
   InvariantAssertionError,
-} from '../src/errors/custom-errors'
+} from '../../src/errors/custom-errors'
 
-// pnpm --filter @workspace/core test test/custom-errors.test.ts
+// pnpm --filter @workspace/core test test/errors/custom-errors.test.ts
 
 describe.each([
   ['InvariantAssertionError', InvariantAssertionError],

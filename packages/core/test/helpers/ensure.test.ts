@@ -1,9 +1,9 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
-import { DataIntegrityError, DataNotFoundError } from '../src/errors/custom-errors'
-import { ensureOptionalResult, ensureResult, ensureValue, pickResult } from '../src/helpers/ensure'
+import { DataIntegrityError, DataNotFoundError } from '../../src/errors/custom-errors'
+import { ensureOptionalResult, ensureResult, ensureValue, pickResult } from '../../src/helpers/ensure'
 
-// pnpm --filter @workspace/core test test/ensure.test.ts
+// pnpm --filter @workspace/core test test/helpers/ensure.test.ts
 
 interface Row {
   id: number

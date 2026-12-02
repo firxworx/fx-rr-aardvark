@@ -3,9 +3,11 @@ import { dirname, join, resolve } from 'node:path'
 import { compile } from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
 
-const SRC_DIR = join(import.meta.dirname, '../src')
+import { MOBILE_MEDIA_QUERY } from '../../src/constants'
+
+const SRC_DIR = join(import.meta.dirname, '../../src')
 const STYLES_DIR = join(SRC_DIR, 'styles')
-const NODE_MODULES_DIR = join(import.meta.dirname, '../node_modules')
+const NODE_MODULES_DIR = join(import.meta.dirname, '../../node_modules')
 
 // packages imported by globals.css
 const PACKAGE_STYLESHEETS: Record<string, string> = {
@@ -28,6 +30,12 @@ async function loadStylesheet(id: string, base: string) {
   return { path, base: dirname(path), content: readFileSync(path, 'utf8') }
 }
 
+async function compileGlobals() {
+  const globals = readFileSync(join(STYLES_DIR, 'globals.css'), 'utf8')
+
+  return compile(globals, { base: STYLES_DIR, loadStylesheet })
+}
+
 /**
  * Tailwind generates no css for a utility with an unknown token (e.g. `text-primary-fg`) or variant and does not report
  * it. Text may then inherit the same color as its background.
@@ -47,8 +55,7 @@ describe('color utilities', () => {
   })
 
   it('refer to tokens and variants that exist in global styles', async () => {
-    const globals = readFileSync(join(STYLES_DIR, 'globals.css'), 'utf8')
-    const compiler = await compile(globals, { base: STYLES_DIR, loadStylesheet })
+    const compiler = await compileGlobals()
 
     // build output accumulates: it does not change if a utility is unknown
     const unknown: { utility: string; file: string }[] = []
@@ -65,5 +72,20 @@ describe('color utilities', () => {
     }
 
     expect(unknown).toEqual([])
+  })
+})
+
+/**
+ * Media queries cannot use CSS variables: `useIsMobile()` reads `MOBILE_MEDIA_QUERY`, a copy of the `max-md:` query.
+ */
+describe('MOBILE_MEDIA_QUERY', () => {
+  it('matches the max-md variant of global styles (--breakpoint-md)', async () => {
+    const compiler = await compileGlobals()
+    const css = compiler.build(['max-md:hidden'])
+    const maxMdQuery = /@media (?<query>[^{]+?) \{\s*\.max-md\\:hidden \{/.exec(css)?.groups?.query
+
+    expect(maxMdQuery, 'change MOBILE_MEDIA_QUERY in src/constants.ts to match --breakpoint-md').toBe(
+      MOBILE_MEDIA_QUERY,
+    )
   })
 })

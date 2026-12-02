@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { Spinner } from '../src/components/spinner'
+import { Spinner } from '../../src/components/spinner'
 
-// pnpm --filter @workspace/ui test test/spinner.test.ts
+// pnpm --filter @workspace/ui test test/components/spinner.test.tsx
 
 describe('Spinner', () => {
   it('renders spinner with loading aria label', () => {

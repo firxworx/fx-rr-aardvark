@@ -1,9 +1,9 @@
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
 
-import { getErrorMessage, toError } from '../src/errors/error-utils'
+import { getErrorMessage, toError } from '../../src/errors/error-utils'
 
-// pnpm --filter @workspace/core test test/error-utils.test.ts
+// pnpm --filter @workspace/core test test/errors/error-utils.test.ts
 
 describe('getErrorMessage', () => {
   it('returns message from instances of Error', () => {
