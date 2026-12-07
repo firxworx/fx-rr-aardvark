@@ -32,6 +32,9 @@ All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared compo
 ## Commands
 
 - `pnpm dev` / `pnpm --filter web dev`
+  - Stop it with Ctrl+C or a plain `kill` (SIGTERM). Never SIGKILL it (`kill -9`, `fuser -k`, `kill-port`): its
+    `workerd` child survives as an orphan. If port 5173 is busy, check what owns it first; clean up orphans with
+    `pkill -x workerd`.
 - `pnpm check` — biome lint + format (run before considering any task done)
 - `pnpm typecheck`
 - `pnpm test` — vitest
