@@ -12,6 +12,8 @@
     "./security/server": "./src/security.server.ts",
     "./theme": "./src/theme.ts",
     "./theme/server": "./src/theme.server.ts",
+    "./toast": "./src/toast.ts",
+    "./toast/server": "./src/toast.server.ts",
     "./trailing-slash/server": "./src/trailing-slash.server.ts"
   },
   "scripts": {
@@ -22,6 +24,7 @@
     "@workspace/logger": "workspace:*",
     "@workspace/security": "workspace:*",
     "@workspace/seo": "workspace:*",
+    "@workspace/ui": "workspace:*",
     "zod": "catalog:"
   },
   "peerDependencies": {
