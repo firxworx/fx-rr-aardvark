@@ -44,7 +44,7 @@ const ZOD_CONFIG: $ZodConfig = {
 export const middleware = [crossOriginMiddleware(), trailingSlashMiddleware(), toastMiddleware()]
 
 /**
- * Refer to `entry.server.tsx` and `workers/app.ts` for security headers; the CSP is defined in `@workspace/core/csp`.
+ * Refer to `entry.server.tsx` and `workers/app.ts` for security headers; the CSP is defined in `@workspace/security/csp`.
  * Remember CSP must be updated when linking to external resources e.g. CDNs, fonts, analytics, etc.
  */
 export const links: Route.LinksFunction = () => [

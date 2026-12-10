@@ -1,7 +1,7 @@
 # Security and cache headers for static assets served by Cloudflare Workers Static Assets.
 #
 # Static assets bypass the worker so headers applied in `workers/app.ts` do not apply to them.
-# Keep security headers in sync with `SECURITY_HEADERS` in `packages/core/src/security-headers.ts`.
+# Keep security headers in sync with `SECURITY_HEADERS` in `packages/security/src/security-headers.ts`.
 #
 # https://developers.cloudflare.com/workers/static-assets/headers/
 

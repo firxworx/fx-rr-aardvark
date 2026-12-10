@@ -23,6 +23,7 @@
     "@fontsource-variable/inter": "catalog:",
     "@workspace/core": "workspace:*",
     "@workspace/logger": "workspace:*",
+    "@workspace/security": "workspace:*",
     "@workspace/seo": "workspace:*",
     "@workspace/ui": "workspace:*",
     "cn": "catalog:",

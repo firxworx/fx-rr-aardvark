@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { applySecurityHeaders, SECURITY_HEADERS } from '../src/security-headers'
 
-// pnpm --filter @workspace/core test test/security-headers.test.ts
+// pnpm --filter @workspace/security test test/security-headers.test.ts
 
 describe('SECURITY_HEADERS', () => {
   it('is frozen', () => {

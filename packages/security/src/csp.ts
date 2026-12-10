@@ -21,7 +21,7 @@
  * @module
  */
 
-import { invariant } from './helpers/invariant'
+import { invariant } from '@workspace/core/helpers'
 
 /**
  * CSP directives keyed by directive name (e.g. `script-src`) with a list of source values.

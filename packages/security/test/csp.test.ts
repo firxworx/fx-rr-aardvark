@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { InvariantAssertionError } from '@workspace/core/errors'
 import { createContentSecurityPolicy, createCspNonce, serializeContentSecurityPolicy } from '../src/csp'
-import { InvariantAssertionError } from '../src/errors/custom-errors'
 
-// pnpm --filter @workspace/core test test/csp.test.ts
+// pnpm --filter @workspace/security test test/csp.test.ts
 
 const NONCE = 'dGVzdC1ub25jZS12YWx1ZQ=='
 const NONCE_SOURCE = `'nonce-${NONCE}'`

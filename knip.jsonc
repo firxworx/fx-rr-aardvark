@@ -20,6 +20,9 @@
     "packages/logger": {
       "includeEntryExports": true
     },
+    "packages/security": {
+      "includeEntryExports": true
+    },
     "packages/seo": {
       "includeEntryExports": true
     },

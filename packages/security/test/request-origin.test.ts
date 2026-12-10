@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { getSameHostReferrer, isCrossOriginWrite } from '../src/request-origin'
 
-// pnpm --filter @workspace/core test test/request-origin.test.ts
+// pnpm --filter @workspace/security test test/request-origin.test.ts
 
 const URL_SAME_HOST = 'https://example.com/actions/theme'
 
