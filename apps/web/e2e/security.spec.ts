@@ -1,6 +1,6 @@
 import { type APIRequestContext, expect, test } from '@playwright/test'
 
-import { APP_ACTIONS_THEME_PATHNAME, THEME_INPUT_NAME } from '@workspace/core/theme'
+import { APP_ACTIONS_THEME_PATHNAME, THEME_INPUT_NAME } from '@workspace/rr/theme'
 import { SECURITY_HEADERS } from '@workspace/security/security-headers'
 
 async function getDocument(request: APIRequestContext): Promise<{ csp: string; nonce: string; html: string }> {

@@ -8,16 +8,16 @@ import type { $ZodConfig } from 'zod/v4/core'
 
 import type { Route } from './+types/root'
 
-import { DEFAULT_THEME_MODE } from '@workspace/core/theme'
 import { CSP_NONCE_META_PROPERTY, useNonceContext } from '@workspace/rr/nonce'
 import { crossOriginMiddleware } from '@workspace/rr/security/server'
+import { DEFAULT_THEME_MODE } from '@workspace/rr/theme'
+import { getTheme } from '@workspace/rr/theme/server'
 import { trailingSlashMiddleware } from '@workspace/rr/trailing-slash/server'
 import { DocumentSeo, ErrorSeo } from '@workspace/seo'
 import { AnchoredToastProvider, ToastProvider, toastManager } from '@workspace/ui/components/toast'
 import { DEFAULT_DIRECTION, DEFAULT_LOCALE } from '@/constants'
 import { envContext } from '@/context.server'
 import { GeneralErrorBoundary, getErrorInfo } from '@/layout/error-boundary'
-import { getTheme } from '@/lib/theme.server'
 import { getToast, toastMiddleware } from '@/middleware/toast.middleware.server'
 import { SEO_CONFIG } from '@/seo'
 

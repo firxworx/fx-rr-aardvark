@@ -10,6 +10,8 @@
     "./request-logging/server": "./src/request-logging.server.ts",
     "./route-transition": "./src/route-transition.tsx",
     "./security/server": "./src/security.server.ts",
+    "./theme": "./src/theme.ts",
+    "./theme/server": "./src/theme.server.ts",
     "./trailing-slash/server": "./src/trailing-slash.server.ts"
   },
   "scripts": {
@@ -19,7 +21,8 @@
   "dependencies": {
     "@workspace/logger": "workspace:*",
     "@workspace/security": "workspace:*",
-    "@workspace/seo": "workspace:*"
+    "@workspace/seo": "workspace:*",
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:",

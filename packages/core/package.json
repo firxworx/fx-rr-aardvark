@@ -6,15 +6,11 @@
   "sideEffects": false,
   "exports": {
     "./errors": "./src/errors/index.ts",
-    "./helpers": "./src/helpers/index.ts",
-    "./theme": "./src/theme.ts"
+    "./helpers": "./src/helpers/index.ts"
   },
   "scripts": {
     "test": "vitest",
     "typecheck": "tsc --project tsconfig.json --noEmit"
-  },
-  "dependencies": {
-    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

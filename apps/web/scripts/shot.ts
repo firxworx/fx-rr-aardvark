@@ -21,7 +21,7 @@ import { createCookie } from 'react-router'
 import { type BrowserContext, type ConsoleMessage, chromium, type Page } from '@playwright/test'
 import * as z from 'zod'
 
-import { THEME_COOKIE_NAME, type ThemeMode } from '@workspace/core/theme'
+import { THEME_COOKIE_NAME, type ThemeMode } from '@workspace/rr/theme'
 
 const DEFAULT_PORT = 5173
 const DEFAULT_BASE_URL = `http://localhost:${DEFAULT_PORT}`
