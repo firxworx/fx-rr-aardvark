@@ -2,8 +2,6 @@ packages:
   - packages/*
   - apps/*
   - tooling/*
-  - "!**/docs/**"
-  - "!**/scripts/**"
 
 # what each dependency may do: run build scripts (`build`) and link agent skills (`skills`)
 # https://pnpm.io/settings/build#permissions
@@ -47,6 +45,7 @@ catalog:
   "@testing-library/react": "^16.3.3"
   "@vitejs/plugin-react": "^6.3.1"
   jsdom: "^31.0.1"
+  knip: "6.54.0"
   syncpack: "^15.5.0"
   typescript: "^7.0.2"
   vite: "^8.4.2"

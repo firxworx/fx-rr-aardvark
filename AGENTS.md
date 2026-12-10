@@ -39,6 +39,8 @@ All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared compo
 - `pnpm check` — biome lint + format (run before considering any task done)
 - `pnpm typecheck`
 - `pnpm test` — vitest
+- `pnpm knip` — unused files, dependencies and exports (runs in CI); run it after adding or removing files,
+  dependencies or exports
 
 Deploys with the `cf` CLI; the app's Worker config is `apps/web/cloudflare.config.ts` (committed). Wrangler is not
 used: never add it or a Wrangler config file, and translate Wrangler commands in Cloudflare docs to `cf` (refer to

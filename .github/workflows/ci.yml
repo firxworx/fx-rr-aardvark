@@ -40,6 +40,9 @@ jobs:
 
       - run: pnpm syncpack lint
 
+      # unused files, dependencies and exports
+      - run: pnpm knip
+
       # creates .dev.vars with a generated secret
       - run: pnpm setup:workspace --yes --name=ci
 

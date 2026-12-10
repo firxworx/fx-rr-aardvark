@@ -6,8 +6,9 @@
     "apps/web": {
       // `app/routes/**/*.{ts,tsx}` supports filesystem routes with `@react-router/fs-routes`
       // knip's react-router plugin is auto-detected per dependency in `apps/web/package.json`
-      // the plugin contributes: `app/root.tsx`, `entry.client.tsx`, `entry.server.tsx`, `workers/app.ts`
-      "entry": ["app/routes/**/*.{ts,tsx}"],
+      // the plugin contributes: `app/root.tsx`, `entry.client.tsx`, `entry.server.tsx`
+      // knip has no plugin for `cf`: list the Worker entrypoint and its config
+      "entry": ["app/routes/**/*.{ts,tsx}", "workers/app.ts", "cloudflare.config.ts"],
       "project": ["**/*.{ts,tsx,css}"],
 
       // cloudflare no longer needs to be added to ignore cloudflare:* virtual modules (workerd built-ins)

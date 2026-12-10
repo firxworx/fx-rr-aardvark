@@ -77,8 +77,8 @@ pnpm test             # run tests (vitest)
 pnpm test:e2e         # run smoke tests against a production build (playwright)
 pnpm check            # biome lint/format
 pnpm check:fix        # biome lint/format (fix/write mode)
-pnpm preflight        # biome check:fix + typecheck + test + build
-pnpm dlx knip         # audit dependencies and exports with knip
+pnpm preflight        # biome check:fix + typecheck + knip + test + build
+pnpm knip             # find unused files, dependencies and exports (knip; runs in CI)
 pnpm syncpack list    # analyze dependency versions
 pnpm syncpack fix     # analyze dependency versions (fix/write mode)
 ```
