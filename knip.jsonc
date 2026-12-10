@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreBinaries": [],
-  "ignoreDependencies": ["@napi-rs/image"],
+  "ignoreDependencies": [],
   "workspaces": {
     "apps/web": {
       // `app/routes/**/*.{ts,tsx}` supports filesystem routes with `@react-router/fs-routes`
@@ -25,7 +25,7 @@
     "packages/ui": {
       "includeEntryExports": true,
       "project": ["**/*.{ts,tsx,css}"],
-      "ignoreDependencies": ["@tailwindcss/postcss", "@workspace/core", "zod"]
+      "ignoreDependencies": []
     }
   },
   // ignore entries are resolved from the repo root

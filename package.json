@@ -1,5 +1,6 @@
 {
   "name": "fx-rr-aardvark",
+  "version": "0.0.0",
   "type": "module",
   "license": "MIT",
   "private": true,
@@ -35,8 +36,6 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@clack/prompts": "catalog:",
-    "@napi-rs/canvas": "catalog:",
-    "@napi-rs/image": "catalog:",
     "@testing-library/dom": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
