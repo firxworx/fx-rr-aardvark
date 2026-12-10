@@ -22,13 +22,37 @@ Packages are source-shipped (no build step); no turborepo. Conventions:
 
 All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared component library.
 
-- `packages/core` - shared constants & utilities
+- `packages/core` - zero-dependency shared errors & utilities
 - `packages/logger` - structured logging for server code (LogTape; refer to `docs/logging.md`)
+- `packages/rr` - shared React Router middleware, server helpers, hooks, and framework primitives (nonce, security, request logging, trailing slash, route transition, theme, toast)
 - `packages/security` - CSP, security response headers, and request origin checks
 - `packages/seo` - SEO tags (title, canonical, Open Graph, JSON-LD) from route values (refer to `docs/seo.md`)
 - `packages/ui` - reusable UI components and global styles (tailwindcss v4)
 - `packages/ui/src/styles/globals.css` — entrypoint for global styles
 - `tooling/tsconfig` - shared TypeScript config presets
+
+### Package Placement Rules
+
+1. **Tier 1 — Framework-agnostic domain packages** (`@workspace/core`, `@workspace/security`, `@workspace/logger`, and future domain packages such as `@workspace/db` or `@workspace/email`):
+   - Pure TypeScript and Web Standards (plus runtime libraries like LogTape or Drizzle).
+   - **Never import `react` or `react-router`.**
+   - Vitest runs in `environment: 'node'`.
+2. **Tier 2 — UI & React Router app kits** (`@workspace/ui`, `@workspace/rr`, `@workspace/seo`):
+   - `@workspace/ui`: reusable Base UI + Tailwind v4 components and global styles. No server code, cookies, actions, or app middleware.
+   - `@workspace/rr`: shared React Router middleware, server helpers, hooks, and framework primitives. **No Tailwind-styled UI components.**
+   - `@workspace/seo`: SEO metadata resolution, canonical URLs, JSON-LD, `<DocumentSeo>`, and `<ErrorSeo>`.
+   - **Vertical graduation rule:** create a separate top-level package (like `@workspace/seo` or a future `@workspace/auth`) only when a concern has a substantial, self-contained API surface (multiple cohesive modules, dedicated schemas/types, or distinct dependencies) that would dominate `@workspace/rr`.
+3. **Tier 3 — Apps** (`apps/*`):
+   - Composition root and product code: Worker entrypoint (`workers/app.ts`), `entry.{client,server}.tsx`, `root.tsx`, `env.server.ts`, `context.server.ts`, `cloudflare.config.ts`, `routes.ts` + route modules, app chrome (`AppLayout`, `ThemeSelector`, `ErrorBoundary`), and product features.
+   - Packages never import from an app. Pass secrets, `ENVIRONMENT`, `secure` flags, and CSP extensions into package factories as options.
+   - Route modules always live in the app; packages export factories/handlers (e.g. `createThemeAction()`), and the app route wires them.
+
+Non-negotiable invariants:
+
+- **Tailwind CSS scanning boundary:** only `packages/ui` and `apps/*` may contain Tailwind utility classes. Never place styled components in `@workspace/rr` or Tier 1 packages (preserves `packages/ui/src/styles/globals.css`'s single `@source` directive).
+- **Explicit server/client subpath separation:** never export server-only code (`createCookie`, `createCookieSessionStorage`, middleware, server contexts) from the same subpath as client hooks or components. Use `./<feature>` for client/isomorphic exports and `./<feature>/server` for server-only exports.
+- **No `import.meta.env` or app-typed `href()` inside packages:** accept runtime flags (`secure`, `isDevelopment`, `permanent`, `fallbackPath`) via explicit options.
+- **Node script compatibility:** subpaths imported directly by plain Node scripts (such as `@workspace/rr/theme` used by `apps/web/scripts/shot.ts`) must resolve to plain `.ts` files with no JSX and no extensionless relative imports.
 
 ## Commands
 
@@ -61,7 +85,7 @@ https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
   - Any use of `dark:` should be flagged in your summary.
 - Always prefer Tailwind logical property utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) instead of physical
   ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`).
-- Navigation is animated by React `<ViewTransition>` (`RouteTransition` in `apps/web/app/routes/(site)/_layout.tsx`).
+- Navigation is animated by React `<ViewTransition>` (`RouteTransition` from `@workspace/rr/route-transition`, used in `apps/web/app/routes/(site)/_layout.tsx`).
   - Never use the deprecated react-router `viewTransition` prop/option or call `document.startViewTransition()`.
   - Consider view transitions in any UI/UX work.
 

@@ -54,8 +54,9 @@ Paths are logged. Do not put personal data or secrets in paths.
 - `handleError` in `entry.server.tsx`: errors of loaders, actions, middleware, and rendering. It skips aborted requests,
   4xx errors of react-router, and rejected cross-origin requests.
 - Render `onError` in `entry.server.tsx`: errors in content that is streamed after the shell
-- `request-logging.server.ts`: each request with its route pattern and status, at `debug` level. Deployed environments
-  do not need it because Workers Logs records each request (invocation logs).
+- `requestLogging` (`@workspace/rr/request-logging/server`, registered in `entry.server.tsx`): each request with its
+  route pattern and status, at `debug` level. Deployed environments do not need it because Workers Logs records each
+  request (invocation logs).
 - Validation of environment variables in `workers/app.ts` throws instead of logging because it runs before LogTape is
   configured. Invalid environment variables cause a deploy to fail by design.
 

@@ -153,8 +153,8 @@ React's `<ViewTransition>` (React 19.3+) animates navigation. React Router runs 
 See: [React Router view transitions](https://reactrouter.com/how-to/view-transitions) and
 [React `<ViewTransition>`](https://react.dev/reference/react/ViewTransition)
 
-`RouteTransition` ([apps/web/app/layout/route-transition.tsx](../apps/web/app/layout/route-transition.tsx)) wraps
-`<Outlet />` in the site layout route (`apps/web/app/routes/(site)/_layout.tsx`). It is a `<ViewTransition>` keyed by `pathname`:
+`RouteTransition` ([packages/rr/src/route-transition.tsx](../packages/rr/src/route-transition.tsx), imported from
+`@workspace/rr/route-transition`) wraps `<Outlet />` in the site layout route (`apps/web/app/routes/(site)/_layout.tsx`). It is a `<ViewTransition>` keyed by `pathname`:
 
 - a route change mounts a new boundary so the old page exits and the new page enters (`route` view transition class)
 - `update="none"`: re-renders within the same route (pending UI, revalidation, search params, fetchers such as the
