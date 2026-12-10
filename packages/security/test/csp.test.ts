@@ -60,6 +60,82 @@ describe('createContentSecurityPolicy', () => {
     expect(() => createContentSecurityPolicy({ nonce: '', isDevelopment: false })).toThrow(InvariantAssertionError)
     expect(() => createContentSecurityPolicy({ nonce: '  ', isDevelopment: false })).toThrow(InvariantAssertionError)
   })
+
+  it('appends sources to existing directives via extend without removing baseline sources', () => {
+    const directives = createContentSecurityPolicy({
+      nonce: NONCE,
+      isDevelopment: false,
+      extend: {
+        'img-src': ['https://cdn.example.com'],
+        'connect-src': ['https://api.example.com', 'wss://realtime.example.com'],
+      },
+    })
+
+    expect(directives['img-src']).toEqual(["'self'", 'data:', 'https://cdn.example.com'])
+    expect(directives['connect-src']).toEqual(["'self'", 'https://api.example.com', 'wss://realtime.example.com'])
+    expect(directives['font-src']).toEqual(["'self'"])
+  })
+
+  it('adds new directives via extend (including valueless directives)', () => {
+    const directives = createContentSecurityPolicy({
+      nonce: NONCE,
+      isDevelopment: true,
+      extend: {
+        'media-src': ["'self'", 'https://media.example.com'],
+        'report-to': ['csp-endpoint'],
+        'upgrade-insecure-requests': [],
+      },
+    })
+
+    expect(directives['media-src']).toEqual(["'self'", 'https://media.example.com'])
+    expect(directives['report-to']).toEqual(['csp-endpoint'])
+    expect(directives['upgrade-insecure-requests']).toEqual([])
+  })
+
+  it('deduplicates extended sources while preserving order', () => {
+    const directives = createContentSecurityPolicy({
+      nonce: NONCE,
+      isDevelopment: false,
+      extend: {
+        'img-src': ['data:', 'https://cdn.example.com', "'self'", 'https://cdn.example.com', 'blob:'],
+        'media-src': ['https://media.example.com', "'self'", 'https://media.example.com'],
+      },
+    })
+
+    expect(directives['img-src']).toEqual(["'self'", 'data:', 'https://cdn.example.com', 'blob:'])
+    expect(directives['media-src']).toEqual(['https://media.example.com', "'self'"])
+  })
+
+  it('ignores undefined extend entries and keeps baseline sources when given an empty list', () => {
+    const directives = createContentSecurityPolicy({
+      nonce: NONCE,
+      isDevelopment: false,
+      extend: {
+        'img-src': undefined,
+        'font-src': [],
+      },
+    })
+
+    expect(directives['img-src']).toEqual(["'self'", 'data:'])
+    expect(directives['font-src']).toEqual(["'self'"])
+  })
+
+  it('returns fresh directive arrays without mutating extend inputs or sharing state across calls', () => {
+    const extraImages = ['https://cdn.example.com']
+    const extraMedia = ['https://media.example.com']
+    const extend = { 'img-src': extraImages, 'media-src': extraMedia }
+
+    const first = createContentSecurityPolicy({ nonce: NONCE, isDevelopment: false, extend })
+    first['img-src']?.push('https://mutated.example.com')
+    first['media-src']?.push('https://mutated.example.com')
+
+    const second = createContentSecurityPolicy({ nonce: NONCE, isDevelopment: false, extend })
+
+    expect(extraImages).toEqual(['https://cdn.example.com'])
+    expect(extraMedia).toEqual(['https://media.example.com'])
+    expect(second['img-src']).toEqual(["'self'", 'data:', 'https://cdn.example.com'])
+    expect(second['media-src']).toEqual(['https://media.example.com'])
+  })
 })
 
 describe('serializeContentSecurityPolicy', () => {
