@@ -2,8 +2,7 @@
 
 SEO tags for React Router (framework mode) apps: title, description, canonical URL, Open Graph, and JSON-LD.
 
-Routes set SEO values via loader data or [handle](https://reactrouter.com/how-to/using-handle) export, then the
-`<DocumentSeo>` component in the root route renders the tags once (i.e. no duplicate or redundant tags).
+Routes set SEO values via loader data or [handle](https://reactrouter.com/how-to/using-handle) export, then the `<DocumentSeo>` component in the root route renders the tags once (i.e. no duplicate or redundant tags).
 
 Refer to [docs/seo.md](../../docs/seo.md) for usage.
 

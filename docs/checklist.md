@@ -28,7 +28,7 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 - [ ] Set `workersDev` and `previewUrls` to `false` in production: otherwise the app has public URLs that bypass WAF
   and rate limiting rules of the zone and duplicate its content
 - [ ] **Review HSTS `includeSubDomains` before using an apex domain**: browsers will require https for every subdomain
-  for a year. Update both `packages/core/src/security-headers.ts` and `apps/web/public/_headers`
+  for a year. Update both `packages/security/src/security-headers.ts` and `apps/web/public/_headers`
 - [ ] Enable DNSSEC; add CAA records
 - [ ] Configure SPF, DKIM, and DMARC, including for a domain that does not send email
 
@@ -53,7 +53,7 @@ Delete what does not apply. Items marked **[included]** are provided by the star
   `cross-origin.middleware.server.ts`
 - [ ] Verify signatures of webhooks (the cross-origin check does not apply to server to server requests)
 - [ ] Validate all input at the boundary with zod; limit body and upload sizes
-- [ ] Validate redirect targets that come from user input (`@workspace/core/request-origin`)
+- [ ] Validate redirect targets that come from user input (`@workspace/security/request-origin`)
 - [ ] Review all cookies: `Secure`, `HttpOnly`, `SameSite`, expiry
 - [ ] Add rate limiting (WAF rules or rate limiting binding), especially for auth, forms, and expensive endpoints
 - [ ] Add bot protection to public forms (e.g. Turnstile)

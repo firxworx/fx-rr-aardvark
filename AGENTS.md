@@ -24,6 +24,7 @@ All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared compo
 
 - `packages/core` - shared constants & utilities
 - `packages/logger` - structured logging for server code (LogTape; refer to `docs/logging.md`)
+- `packages/security` - CSP, security response headers, and request origin checks
 - `packages/seo` - SEO tags (title, canonical, Open Graph, JSON-LD) from route values (refer to `docs/seo.md`)
 - `packages/ui` - reusable UI components and global styles (tailwindcss v4)
 - `packages/ui/src/styles/globals.css` — entrypoint for global styles

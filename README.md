@@ -13,8 +13,8 @@ A project starter stack intended to save time but not go too far and get in the 
 App Features:
 
 - [nuqs](https://nuqs.dev/) for search/query params as state with strong typing and validation
-- CSP (strict nonce-based policy via `@workspace/core/csp`) with nonce generation in worker entrypoint
-- security headers (HSTS, referrer/permissions policies, etc.) via `@workspace/core/security-headers` plus `public/_headers` for static assets
+- CSP (strict nonce-based policy via `@workspace/security/csp`) with nonce generation in worker entrypoint
+- security headers (HSTS, referrer/permissions policies, etc.) via `@workspace/security/security-headers` plus `public/_headers` for static assets
 - cache headers including immutable caching for hashed assets (`public/assets` is reserved for build output)
 - theme (light/dark/system) with route/action, hooks, and an example theme selector component
 
