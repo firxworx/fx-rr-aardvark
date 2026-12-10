@@ -5,6 +5,45 @@
  */
 
 /*
+ * dark variant for a palette defined with css `light-dark()`: matches the `.dark` class or, without a `.light` class,
+ * the system dark theme (replaces tailwind's default media-only variant).
+ */
+@custom-variant dark {
+  &:is(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:not(:is(.light, .light *)) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * negation of the custom dark variant (coss-ui components use it, e.g. `not-dark:bg-clip-padding`): tailwind cannot
+ * derive it because the dark variant has multiple rules and it ignores `not-dark` classes without this definition.
+ * keep in sync with the dark variant.
+ */
+@custom-variant not-dark {
+  &:is(.light, .light *) {
+    @slot;
+  }
+  @media not (prefers-color-scheme: dark) {
+    &:not(:is(.dark, .dark *)) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * tailwind v4 restore hover on laptops with touchscreens.
+ *
+ * @see https://github.com/tailwindlabs/tailwindcss/discussions/17225
+ * @see https://github.com/tailwindlabs/tailwindcss/issues/17421
+ */
+@custom-variant hover (&:hover);
+
+/*
  * `data-*` state variants copied from shadcn/ui `tailwind.css` (shadcn@4.23.0):
  * https://github.com/shadcn-ui/ui/blob/shadcn%404.23.0/packages/shadcn/src/tailwind.css
  *

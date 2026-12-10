@@ -1,8 +1,8 @@
 /*
- * Custom palette tokens with no coss-ui or shadcn/ui equivalent — Tailwind v4 + CSS `light-dark()`
+ * Custom palette tokens outside the semantic set in tokens.css — Tailwind v4 + CSS `light-dark()`
  *
- * Names have a `P-` (palette) prefix and follow the shadcn convention: `x` is a surface color and `x-foreground` is the
- * color of text and icons on it. coss-ui and shadcn/ui tokens are in shadcn.css and keep their own names.
+ * Names have a `P-` (palette) prefix and follow the same convention as tokens.css: `x` is a surface color and
+ * `x-foreground` is the color of text and icons on it.
  *
  * Tailwind ignores names that are not defined and does not report them (refer to `test/styles/tokens.test.ts`).
  *
