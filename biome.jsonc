@@ -18,7 +18,6 @@
       "!.vscode/**/*.code-snippets"
 
       // examples to disable biome for certain files/folders
-      // "!**/packages/ui/src/_shadcn/**/*", // when using custom directory for cli-managed components
       // "!**/packages/ui/src/**/*", // disable biome for all ui package source files
     ]
   },
@@ -182,23 +181,6 @@
         "rules": {
           "complexity": {
             "useLiteralKeys": "off"
-          }
-        }
-      }
-    },
-    // looser standards for shadcn cli managed components (for ease of maintainability / merging)
-    {
-      "includes": ["**/_shadcn/**/*.tsx"],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "noLabelWithoutControl": "off",
-            "useSemanticElements": "off"
-          },
-          "suspicious": {
-            "noArrayIndexKey": "off",
-            "noDoubleEquals": "off",
-            "noExplicitAny": "off"
           }
         }
       }

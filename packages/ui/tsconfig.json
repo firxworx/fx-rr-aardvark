@@ -1,10 +1,6 @@
 {
   "extends": "@workspace/tsconfig/react-library",
   "compilerOptions": {
-    // used by the shadcn CLI to resolve components.json aliases to src/ (tsc resolves self-imports via exports)
-    "paths": {
-      "@workspace/ui/*": ["./src/*"]
-    },
     "types": ["vite/client"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts", "test/**/*.tsx", "vitest.config.ts"],
