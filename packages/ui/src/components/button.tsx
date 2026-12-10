@@ -1,8 +1,9 @@
 'use client'
 
 /**
- * Customized `Button` and `ButtonProps` interface for use with other button-like components. Built on Base UI `Button`
- * with its full API, plus a `loading` prop modelled on coss-ui's.
+ * Customized `Button` and `ButtonProps` interface for use with other button-like components.
+ *
+ * Built on Base UI `Button` with its full API, plus a `loading` prop modelled on coss-ui's.
  *
  * Customization vs. Base UI `Button`:
  * - `loading` (coss-ui): disables the button and renders a spinner over the hidden label; the button stays focusable
@@ -15,7 +16,7 @@
  *   Base UI `Button` semantics with such an element (e.g. `nativeButton={false}` with a `<div>`).
  * - `buttonVariants` is re-exported here: components ported from coss-ui and shadcn/ui import it from the button module.
  *
- * Use `ButtonLink` for links that look like buttons in app code.
+ * Use `ButtonLink` for links styled to look like buttons in app code.
  *
  * @module
  */

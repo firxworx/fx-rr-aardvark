@@ -1,6 +1,7 @@
 'use client'
 
 /**
+ * Toast component for displaying transient messages to the user, based on coss-ui:
  * https://coss.com/ui/docs/components/toast
  *
  * @see {@link src/styles/animations.css} toast animations related to this component

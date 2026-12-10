@@ -1,11 +1,13 @@
 'use client'
 
 /**
- * `ButtonLink`: a react-router `Link` that looks like a `Button` and has the same `variant`, `size`, `loading`,
+ * `ButtonLink`: a react-router `Link` styled like a `Button` that supports the same `variant`, `size`, `loading`,
  * `showSpinner`, and `disabled` props.
  *
- * Use it for navigation that should look like a button: it keeps link semantics (no `role="button"`), as the Base UI
- * docs advise. When disabled or loading it gets `aria-disabled`, leaves the tab order, and does not navigate.
+ * Use for navigation links styled like a button: it keeps link semantics (no `role="button"`), as the Base UI
+ * docs advise.
+ *
+ * When in disabled or loading state it gets `aria-disabled`, leaves the tab order, and does not navigate.
  *
  * @module
  */
