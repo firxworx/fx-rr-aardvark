@@ -23,10 +23,6 @@ import * as z from 'zod'
 
 import { THEME_COOKIE_NAME, type ThemeMode } from '@workspace/core/theme'
 
-// theme variables should match @workspace/core/theme
-// type ThemeMode = 'light' | 'dark' | 'system'
-// const THEME_COOKIE_NAME = 'app_theme' as const
-
 const DEFAULT_PORT = 5173
 const DEFAULT_BASE_URL = `http://localhost:${DEFAULT_PORT}`
 const DEFAULT_OUT_DIR = '.shots'
