@@ -5,8 +5,8 @@ import { cloudflareContext, envContext } from '@/context.server'
 /**
  * Resource route for `/health`: reports the environment and the deployed version for uptime monitoring.
  *
- * The version comes from the `CF_VERSION_METADATA` binding (`version_metadata` in `wrangler.jsonc`):
- * compare `id` with the output of `wrangler deployments list`.
+ * The version comes from the `CF_VERSION_METADATA` binding (`bindings.versionMetadata()` in `cloudflare.config.ts`):
+ * compare `id` with the output of `cf workers deployments list --worker <worker-name>`.
  *
  * @see https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/
  */

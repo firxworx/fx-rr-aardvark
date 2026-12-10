@@ -1,14 +1,14 @@
 /**
  * Workspace setup for a fresh clone of this template.
  *
- * Personalizes the workspace (name, description, author), creates `apps/web/wrangler.jsonc` from
- * `apps/web/wrangler.template.jsonc`, and creates `apps/web/.dev.vars` from `.dev.vars.example`
- * with freshly generated secrets. Optionally removes `apps/web/wrangler.jsonc` from `.gitignore`
- * so the project can commit it.
+ * Personalizes the workspace (name, description, author), sets the project values (worker name and
+ * site URLs) in `apps/web/cloudflare.config.ts`, and creates `apps/web/.dev.vars` from
+ * `.dev.vars.example` with freshly generated secrets.
  *
- * Existing files are never overwritten unless `--force` is passed (which writes a `.bak` copy
- * first), and the description and author are kept unless new values are given, so the script is
- * safe to re-run.
+ * `.dev.vars` is never overwritten unless `--force` is passed (which writes a `.bak` copy first).
+ * The description and author are kept unless new values are given, and when the workspace name is
+ * unchanged the worker name and site URLs default to the current values in `cloudflare.config.ts`,
+ * so the script is safe to re-run.
  *
  * Usage:
  *   pnpm setup:workspace
@@ -23,10 +23,8 @@
  *   --site-url=<url>       production SITE_URL (default: https://<worker>.workers.dev: add your account subdomain)
  *   --preview-site-url=<url>
  *                          preview SITE_URL (default: derived from worker name and SITE_URL)
- *   --commit-wrangler-config
- *                          remove apps/web/wrangler.jsonc from .gitignore so it can be committed
  *   --reset-git            reinitialize git history (destructive: deletes .git)
- *   --force                overwrite existing wrangler.jsonc / .dev.vars (backed up to *.bak)
+ *   --force                overwrite an existing .dev.vars (backed up to .dev.vars.bak)
  *   --yes                  non-interactive: accept flags and defaults without prompting
  *   --help                 print this usage
  */
@@ -39,14 +37,17 @@ import { parseArgs } from 'node:util'
 import type { ConfirmOptions, TextOptions } from '@clack/prompts'
 import { cancel, confirm, intro, isCancel, log, note, outro, text } from '@clack/prompts'
 
-/** Token in `wrangler.template.jsonc` replaced with the cloudflare worker name. */
-const TOKEN_WORKER_NAME = '__WORKER_NAME__'
+/** Names of the project value constants in `cloudflare.config.ts` (each a single-quoted string on its own line). */
+const CONFIG_CONSTANTS = {
+  workerName: 'WORKER_NAME',
+  siteUrl: 'SITE_URL',
+  previewSiteUrl: 'PREVIEW_SITE_URL',
+} as const
 
-/** Token in `wrangler.template.jsonc` replaced with the production site URL. */
-const TOKEN_SITE_URL = '__SITE_URL__'
+type ConfigValueKey = keyof typeof CONFIG_CONSTANTS
 
-/** Token in `wrangler.template.jsonc` replaced with the preview site URL. */
-const TOKEN_PREVIEW_SITE_URL = '__PREVIEW_SITE_URL__'
+/** Project values in `cloudflare.config.ts`. */
+type ConfigValues = Record<ConfigValueKey, string>
 
 /** Matches a `.dev.vars.example` assignment whose value is the generated-secret token. */
 const GENERATE_SECRET_REGEX = /^(\s*)([A-Z0-9_]+)(\s*=\s*)["']?__GENERATE_SECRET__["']?\s*$/
@@ -63,12 +64,6 @@ const WORKER_NAME_REGEX = /^[a-z0-9][a-z0-9-]{0,62}$/
 /** A workers.dev host without the account subdomain (`<worker>.workers.dev`), which is never a real URL. */
 const WORKERS_DEV_WITHOUT_SUBDOMAIN_REGEX = /^[^.]+\.workers\.dev$/
 
-/** `.gitignore` entry of the template that keeps its own `wrangler.jsonc` out of the repository. */
-const WRANGLER_CONFIG_IGNORE_ENTRY = 'apps/web/wrangler.jsonc'
-
-/** `.gitignore` heading of the template section that holds `WRANGLER_CONFIG_IGNORE_ENTRY`. */
-const TEMPLATE_IGNORE_HEADING = '# Workspace Template'
-
 const MAX_PACKAGE_NAME_LENGTH = 214
 
 const USAGE = `
@@ -81,10 +76,8 @@ Usage: pnpm setup:workspace [flags]
   --site-url=<url>       production SITE_URL (default: https://<worker>.workers.dev: add your account subdomain)
   --preview-site-url=<url>
                          preview SITE_URL (default: derived from worker name and SITE_URL)
-  --commit-wrangler-config
-                         remove apps/web/wrangler.jsonc from .gitignore so it can be committed
   --reset-git            reinitialize git history (destructive: deletes .git)
-  --force                overwrite existing wrangler.jsonc / .dev.vars (backed up to *.bak)
+  --force                overwrite an existing .dev.vars (backed up to .dev.vars.bak)
   --yes                  non-interactive: accept flags and defaults without prompting
   --help                 print this usage
 `.trim()
@@ -98,7 +91,6 @@ interface SetupAnswers {
   workerName: string
   siteUrl: string
   previewSiteUrl: string
-  isCommitWranglerConfig: boolean
   isResetGit: boolean
 }
 
@@ -170,6 +162,11 @@ function validateSiteUrl(value: string | undefined): string | undefined {
     return 'SITE_URL must use http or https'
   }
 
+  // written into a single-quoted string in cloudflare.config.ts
+  if (/['\\\s]/.test(siteUrl)) {
+    return 'SITE_URL must not contain quotes, backslashes, or whitespace'
+  }
+
   return undefined
 }
 
@@ -198,7 +195,7 @@ function resolveWorkspaceRoot(): string {
 }
 
 /**
- * Derives the default preview URL: wrangler names the preview worker `<worker>-preview` so a production
+ * Derives the default preview URL: `cloudflare.config.ts` names the preview worker `<worker>-preview` so a production
  * URL of `https://<worker>.<subdomain>.workers.dev` maps to `https://<worker>-preview.<subdomain>.workers.dev`.
  * The account subdomain is unknown for a production URL with a custom domain.
  */
@@ -226,20 +223,36 @@ function readPackageJson(packageJsonPath: string): Record<string, unknown> {
   return JSON.parse(readFileSync(packageJsonPath, 'utf8')) as Record<string, unknown>
 }
 
-/** Returns whether `.gitignore` still ignores `apps/web/wrangler.jsonc`. */
-function isWranglerConfigIgnored(gitignorePath: string): boolean {
-  if (!existsSync(gitignorePath)) {
-    return false
+/** Matches the line that declares a project value constant in `cloudflare.config.ts`. */
+function getConfigConstantRegex(constantName: string): RegExp {
+  return new RegExp(`^const ${constantName} = '([^'\\\\]*)'$`, 'm')
+}
+
+/** Reads the project values from `cloudflare.config.ts`; `undefined` when the file or a constant is missing. */
+function readConfigValues(configPath: string): ConfigValues | undefined {
+  if (!existsSync(configPath)) {
+    return undefined
   }
 
-  return readFileSync(gitignorePath, 'utf8')
-    .split('\n')
-    .some((line) => line.trim() === WRANGLER_CONFIG_IGNORE_ENTRY)
+  const contents = readFileSync(configPath, 'utf8')
+  const values: Partial<ConfigValues> = {}
+
+  for (const [key, constantName] of Object.entries(CONFIG_CONSTANTS) as [ConfigValueKey, string][]) {
+    const value = contents.match(getConfigConstantRegex(constantName))?.[1]
+
+    if (value === undefined) {
+      return undefined
+    }
+
+    values[key] = value
+  }
+
+  return values as ConfigValues
 }
 
 /**
- * Returns next steps for site URLs written to a new `wrangler.jsonc`: a workers.dev URL needs the account subdomain,
- * and a custom domain needs a route.
+ * Returns next steps for the site URLs written to `cloudflare.config.ts`: a workers.dev URL needs the account
+ * subdomain, and a custom domain needs to be added to the worker.
  */
 function getSiteUrlNextSteps(answers: SetupAnswers): string[] {
   const steps: string[] = []
@@ -247,7 +260,7 @@ function getSiteUrlNextSteps(answers: SetupAnswers): string[] {
 
   if (hostnames.some((hostname) => WORKERS_DEV_WITHOUT_SUBDOMAIN_REGEX.test(hostname))) {
     steps.push(
-      'Add your account subdomain to SITE_URL in apps/web/wrangler.jsonc: https://<worker>.<subdomain>.workers.dev',
+      'Add your account subdomain to the site URLs in apps/web/cloudflare.config.ts: https://<worker>.<subdomain>.workers.dev',
     )
   }
 
@@ -255,7 +268,7 @@ function getSiteUrlNextSteps(answers: SetupAnswers): string[] {
 
   if (productionHostname !== undefined && !productionHostname.endsWith('.workers.dev')) {
     steps.push(
-      `Add ${productionHostname} as a custom domain (routes) in apps/web/wrangler.jsonc (see docs/checklist.md)`,
+      `Add ${productionHostname} as a custom domain (worker.domains) in apps/web/cloudflare.config.ts (see docs/checklist.md)`,
     )
   }
 
@@ -296,51 +309,35 @@ function applyPackageJson(packageJsonPath: string, answers: SetupAnswers): StepR
   }
 }
 
-/**
- * Creates `apps/web/wrangler.jsonc` from the template with placeholder tokens substituted.
- * The template is jsonc (comments) so it is treated as text and never parsed as JSON.
- */
-function applyWranglerConfig(
-  templatePath: string,
-  configPath: string,
-  answers: SetupAnswers,
-  isForce: boolean,
-): StepResult {
-  const label = 'apps/web/wrangler.jsonc'
+/** Sets the project values (worker name and site URLs) in `apps/web/cloudflare.config.ts`. */
+function applyCloudflareConfig(configPath: string, answers: SetupAnswers): StepResult {
+  const label = 'apps/web/cloudflare.config.ts'
 
-  if (!existsSync(templatePath)) {
-    return { label, detail: `skipped: ${basename(templatePath)} not found`, isApplied: false }
+  if (!existsSync(configPath)) {
+    return { label, detail: 'skipped: not found', isApplied: false }
   }
 
-  if (existsSync(configPath) && !isForce) {
-    return { label, detail: 'skipped: already exists (use --force to overwrite)', isApplied: false }
+  const current = readFileSync(configPath, 'utf8')
+  let contents = current
+
+  for (const [key, constantName] of Object.entries(CONFIG_CONSTANTS) as [ConfigValueKey, string][]) {
+    const regex = getConfigConstantRegex(constantName)
+
+    if (!regex.test(contents)) {
+      console.error(`Could not find \`const ${constantName} = '...'\` in ${label}`)
+      process.exit(1)
+    }
+
+    contents = contents.replace(regex, () => `const ${constantName} = '${answers[key]}'`)
   }
 
-  const contents = readFileSync(templatePath, 'utf8')
-    .replaceAll(TOKEN_WORKER_NAME, answers.workerName)
-    .replaceAll(TOKEN_SITE_URL, answers.siteUrl)
-    .replaceAll(TOKEN_PREVIEW_SITE_URL, answers.previewSiteUrl)
-
-  const unresolved = contents.match(/__[A-Z0-9_]+__/g)
-
-  if (unresolved !== null) {
-    console.error(`Unresolved placeholder(s) in ${basename(templatePath)}: ${[...new Set(unresolved)].join(', ')}`)
-    process.exit(1)
-  }
-
-  const isOverwrite = existsSync(configPath)
-
-  if (isOverwrite) {
-    copyFileSync(configPath, `${configPath}.bak`)
+  if (contents === current) {
+    return { label, detail: 'skipped: already up to date', isApplied: false }
   }
 
   writeFileSync(configPath, contents, 'utf8')
 
-  return {
-    label,
-    detail: `${isOverwrite ? 'overwritten' : 'created'}: ${answers.workerName}`,
-    isApplied: true,
-  }
+  return { label, detail: `updated: ${answers.workerName}`, isApplied: true }
 }
 
 /**
@@ -415,41 +412,6 @@ function applyReadmeTitle(readmePath: string, workspaceName: string): StepResult
   return { label, detail: `title set to ${workspaceName}`, isApplied: true }
 }
 
-/**
- * Removes `apps/web/wrangler.jsonc` from `.gitignore` so the project can commit it; also removes the template heading
- * (and the blank line after it) when the entry is the only line under it.
- */
-function applyGitignore(gitignorePath: string): StepResult {
-  const label = '.gitignore'
-
-  if (!existsSync(gitignorePath)) {
-    return { label, detail: 'skipped: not found', isApplied: false }
-  }
-
-  const lines = readFileSync(gitignorePath, 'utf8').split('\n')
-  const index = lines.findIndex((line) => line.trim() === WRANGLER_CONFIG_IGNORE_ENTRY)
-
-  if (index === -1) {
-    return { label, detail: `skipped: ${WRANGLER_CONFIG_IGNORE_ENTRY} is not ignored`, isApplied: false }
-  }
-
-  const nextLine = lines[index + 1]
-  const isNextLineBlank = nextLine === undefined || nextLine.trim().length === 0
-  const isOnlyEntryUnderHeading = index > 0 && lines[index - 1]?.trim() === TEMPLATE_IGNORE_HEADING && isNextLineBlank
-
-  if (isOnlyEntryUnderHeading) {
-    // the last element is empty when the file ends with a newline: keep it
-    const hasBlankLineAfter = nextLine !== undefined && index + 1 < lines.length - 1
-    lines.splice(index - 1, hasBlankLineAfter ? 3 : 2)
-  } else {
-    lines.splice(index, 1)
-  }
-
-  writeFileSync(gitignorePath, lines.join('\n'), 'utf8')
-
-  return { label, detail: `${WRANGLER_CONFIG_IGNORE_ENTRY} removed: commit it`, isApplied: true }
-}
-
 /** Deletes the template's git history and initializes a fresh repository with everything staged. */
 function applyGitReset(workspaceRoot: string): StepResult {
   const label = 'git history'
@@ -499,7 +461,6 @@ async function main(): Promise<void> {
       worker: { type: 'string' },
       'site-url': { type: 'string' },
       'preview-site-url': { type: 'string' },
-      'commit-wrangler-config': { type: 'boolean' },
       'reset-git': { type: 'boolean' },
       force: { type: 'boolean' },
       yes: { type: 'boolean' },
@@ -515,21 +476,39 @@ async function main(): Promise<void> {
   const workspaceRoot = resolveWorkspaceRoot()
   const packageJsonPath = join(workspaceRoot, 'package.json')
   const readmePath = join(workspaceRoot, 'README.md')
-  const templatePath = join(workspaceRoot, 'apps/web/wrangler.template.jsonc')
-  const configPath = join(workspaceRoot, 'apps/web/wrangler.jsonc')
+  const configPath = join(workspaceRoot, 'apps/web/cloudflare.config.ts')
   const examplePath = join(workspaceRoot, 'apps/web/.dev.vars.example')
   const devVarsPath = join(workspaceRoot, 'apps/web/.dev.vars')
-  const gitignorePath = join(workspaceRoot, '.gitignore')
 
   const isForce = values.force === true
   const isNonInteractive = values.yes === true
   const hasGitRepository = existsSync(join(workspaceRoot, '.git'))
-  const isWranglerConfigNeeded = !existsSync(configPath) || isForce
-  const isCommitWranglerConfigFlag = values['commit-wrangler-config'] === true
 
   const packageJson = readPackageJson(packageJsonPath)
+  const currentWorkspaceName = typeof packageJson.name === 'string' ? packageJson.name : undefined
   const currentDescription = typeof packageJson.description === 'string' ? packageJson.description : ''
   const hasAuthor = packageJson.author !== undefined
+  const currentConfigValues = readConfigValues(configPath)
+
+  /**
+   * Returns the current config value when the workspace name and all values it derives from are unchanged (a re-run),
+   * otherwise the derived default.
+   */
+  const getDefault = (
+    workspaceName: string,
+    key: ConfigValueKey,
+    derived: string,
+    upstream: Partial<ConfigValues> = {},
+  ): string => {
+    const isUnchanged =
+      currentConfigValues !== undefined &&
+      workspaceName === currentWorkspaceName &&
+      Object.entries(upstream).every(
+        ([upstreamKey, value]) => currentConfigValues[upstreamKey as ConfigValueKey] === value,
+      )
+
+    return isUnchanged ? currentConfigValues[key] : derived
+  }
 
   const defaultWorkspaceName = basename(workspaceRoot)
 
@@ -548,9 +527,19 @@ async function main(): Promise<void> {
 
   if (isNonInteractive) {
     const workspaceName = flagWorkspaceName ?? assertFlag(defaultWorkspaceName, validateWorkspaceName, '--name')
-    const workerName = flagWorkerName ?? assertFlag(`${workspaceName}-web`, validateWorkerName, '--worker')
+    const workerName =
+      flagWorkerName ??
+      assertFlag(getDefault(workspaceName, 'workerName', `${workspaceName}-web`), validateWorkerName, '--worker')
 
-    const siteUrl = flagSiteUrl ?? `https://${workerName}.workers.dev`
+    const siteUrl =
+      flagSiteUrl ?? getDefault(workspaceName, 'siteUrl', `https://${workerName}.workers.dev`, { workerName })
+
+    const previewSiteUrl =
+      flagPreviewSiteUrl ??
+      getDefault(workspaceName, 'previewSiteUrl', getDefaultPreviewSiteUrl(workerName, siteUrl), {
+        workerName,
+        siteUrl,
+      })
 
     answers = {
       workspaceName,
@@ -558,8 +547,7 @@ async function main(): Promise<void> {
       author: values.author?.trim(),
       workerName,
       siteUrl,
-      previewSiteUrl: flagPreviewSiteUrl ?? getDefaultPreviewSiteUrl(workerName, siteUrl),
-      isCommitWranglerConfig: isCommitWranglerConfigFlag,
+      previewSiteUrl,
       isResetGit: values['reset-git'] === true && hasGitRepository,
     }
   } else {
@@ -594,52 +582,43 @@ async function main(): Promise<void> {
         }),
       )
 
-    const defaultWorkerName = `${workspaceName}-web`
+    const defaultWorkerName = getDefault(workspaceName, 'workerName', `${workspaceName}-web`)
 
     const workerName =
       flagWorkerName ??
-      (isWranglerConfigNeeded
-        ? await promptText({
-            message: 'Cloudflare Worker name',
-            placeholder: defaultWorkerName,
-            defaultValue: defaultWorkerName,
-            validate: (value) => validateWorkerName(withDefault(value, defaultWorkerName)),
-          })
-        : defaultWorkerName)
+      (await promptText({
+        message: 'Cloudflare Worker name',
+        placeholder: defaultWorkerName,
+        defaultValue: defaultWorkerName,
+        validate: (value) => validateWorkerName(withDefault(value, defaultWorkerName)),
+      }))
 
-    const defaultSiteUrl = `https://${workerName}.workers.dev`
+    const defaultSiteUrl = getDefault(workspaceName, 'siteUrl', `https://${workerName}.workers.dev`, { workerName })
 
     const siteUrl =
       flagSiteUrl ??
-      (isWranglerConfigNeeded
-        ? await promptText({
-            message: 'Production SITE_URL',
-            placeholder: defaultSiteUrl,
-            defaultValue: defaultSiteUrl,
-            validate: (value) => validateSiteUrl(withDefault(value, defaultSiteUrl)),
-          })
-        : defaultSiteUrl)
+      (await promptText({
+        message: 'Production SITE_URL',
+        placeholder: defaultSiteUrl,
+        defaultValue: defaultSiteUrl,
+        validate: (value) => validateSiteUrl(withDefault(value, defaultSiteUrl)),
+      }))
 
-    const defaultPreviewSiteUrl = getDefaultPreviewSiteUrl(workerName, siteUrl)
+    const defaultPreviewSiteUrl = getDefault(
+      workspaceName,
+      'previewSiteUrl',
+      getDefaultPreviewSiteUrl(workerName, siteUrl),
+      { workerName, siteUrl },
+    )
 
     const previewSiteUrl =
       flagPreviewSiteUrl ??
-      (isWranglerConfigNeeded
-        ? await promptText({
-            message: 'Preview SITE_URL',
-            placeholder: defaultPreviewSiteUrl,
-            defaultValue: defaultPreviewSiteUrl,
-            validate: (value) => validateSiteUrl(withDefault(value, defaultPreviewSiteUrl)),
-          })
-        : defaultPreviewSiteUrl)
-
-    const isCommitWranglerConfig =
-      isCommitWranglerConfigFlag ||
-      (isWranglerConfigIgnored(gitignorePath) &&
-        (await promptConfirm({
-          message: `Commit ${WRANGLER_CONFIG_IGNORE_ENTRY}? (removes it from .gitignore)`,
-          initialValue: true,
-        })))
+      (await promptText({
+        message: 'Preview SITE_URL',
+        placeholder: defaultPreviewSiteUrl,
+        defaultValue: defaultPreviewSiteUrl,
+        validate: (value) => validateSiteUrl(withDefault(value, defaultPreviewSiteUrl)),
+      }))
 
     const isResetGit =
       hasGitRepository &&
@@ -656,24 +635,18 @@ async function main(): Promise<void> {
       workerName,
       siteUrl,
       previewSiteUrl,
-      isCommitWranglerConfig,
       isResetGit,
     }
   }
 
-  const wranglerConfigResult = applyWranglerConfig(templatePath, configPath, answers, isForce)
+  const cloudflareConfigResult = applyCloudflareConfig(configPath, answers)
 
   const results: StepResult[] = [
     applyPackageJson(packageJsonPath, answers),
-    wranglerConfigResult,
+    cloudflareConfigResult,
     applyDevVars(examplePath, devVarsPath, isForce),
     applyReadmeTitle(readmePath, answers.workspaceName),
   ]
-
-  // before a git reset, which stages every file that is not ignored
-  if (answers.isCommitWranglerConfig) {
-    results.push(applyGitignore(gitignorePath))
-  }
 
   if (answers.isResetGit) {
     results.push(applyGitReset(workspaceRoot))
@@ -689,8 +662,8 @@ async function main(): Promise<void> {
     ...(hasNodeModules ? [] : ['pnpm install']),
     'pnpm typegen',
     'pnpm dev',
-    'Review apps/web/wrangler.jsonc for your Cloudflare account settings',
-    ...(wranglerConfigResult.isApplied ? getSiteUrlNextSteps(answers) : []),
+    'Review apps/web/cloudflare.config.ts and commit it (set CLOUDFLARE_ACCOUNT_ID in apps/web/.env to deploy)',
+    ...(cloudflareConfigResult.isApplied ? getSiteUrlNextSteps(answers) : []),
   ]
     .map((step) => `- ${step}`)
     .join('\n')

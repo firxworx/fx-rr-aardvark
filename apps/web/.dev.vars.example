@@ -1,12 +1,10 @@
-# only names listed under `vars` or `secrets.required` in wrangler.jsonc are loaded (others are ignored)
-
-ENVIRONMENT = "development"  # development | preview | production
-LOG_LEVEL = "debug"  # trace | debug | info | warning | error | fatal
-SITE_URL="http://localhost:5173"
+# local secrets for `pnpm dev` and `vite preview`: only names declared with `bindings.secret()` in cloudflare.config.ts
+# are loaded (vars such as ENVIRONMENT and SITE_URL are set per mode in cloudflare.config.ts)
+# a `.dev.vars.<mode>` file is used instead of this file in that mode (they are not merged)
 
 # values set to __GENERATE_SECRET__ are replaced with a generated secret by `pnpm setup:workspace`
 
-# example to generate secret and save to cloudflare (production; refer to docs/setup.md)
-# openssl rand -base64 32 | pnpm wrangler secret put EXAMPLE_SECRET_NAME --env=""
+# example to generate a secret and save it to cloudflare (production; refer to docs/setup.md)
+# openssl rand -base64 32 | pnpm --filter web exec cf workers secrets update EXAMPLE_SECRET_NAME --worker <worker-name> --type secret_text
 
 TOAST_COOKIE_SECRET=__GENERATE_SECRET__

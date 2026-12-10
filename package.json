@@ -21,7 +21,7 @@
     "preflight": "pnpm check:fix && pnpm typecheck && pnpm test && pnpm build",
     "knip": "pnpm dlx knip",
     "clean": "rm -rf node_modules && pnpm -r exec -- rm -rf node_modules && rm pnpm-lock.yaml",
-    "reset": "pnpm dlx rimraf --glob ./**/node_modules && pnpm dlx rimraf --glob ./**/dist && pnpm dlx rimraf --glob ./**/build && pnpm dlx rimraf --glob ./**/.react-router && pnpm dlx rimraf --glob ./**/.wrangler",
+    "reset": "pnpm dlx rimraf --glob ./**/node_modules && pnpm dlx rimraf --glob ./**/dist && pnpm dlx rimraf --glob ./**/build && pnpm dlx rimraf --glob ./**/.react-router && pnpm dlx rimraf --glob ./**/.cloudflare",
     "kill:port": "bash -c 'pids=$(lsof -i :$0 | grep LISTEN | awk \"{print \\$2}\"); if [[ -z $pids ]]; then echo \"No process found running on port $0\"; else echo \"Killing: $pids\"; echo $pids | xargs kill; fi'",
     "kill:vscode-server": "ps uxa | grep .vscode-server | awk '{print $2}' | xargs kill"
   },
