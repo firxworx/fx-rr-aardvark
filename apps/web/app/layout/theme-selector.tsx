@@ -38,7 +38,7 @@ const themeToggleGroupClassName = clsx(
  */
 const themeToggleItemClassName = clsx(
   'cursor-pointer transition-colors',
-  'not-aria-pressed:hover:bg-accent/75 not-aria-pressed:dark:hover:bg-accent/50',
+  'not-aria-pressed:hover:bg-accent/75',
   'not-aria-pressed:hover:text-foreground',
   'aria-pressed:bg-accent aria-pressed:hover:bg-accent',
   'aria-pressed:text-accent-foreground',

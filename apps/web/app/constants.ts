@@ -6,6 +6,8 @@ import { href } from 'react-router'
 export const APP_NAME = 'Acme'
 
 export const DEFAULT_LOCALE = 'en' as const
+// change to 'rtl' for RTL locales, or derive per-request when adding i18n
+export const DEFAULT_DIRECTION = 'ltr' as const
 
 export const MAIN_ELEMENT_ID = 'main'
 

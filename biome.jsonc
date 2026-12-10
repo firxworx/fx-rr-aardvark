@@ -217,18 +217,6 @@
         }
       }
     },
-    // config files
-    {
-      "includes": ["**/drizzle.config.ts"],
-      "linter": {
-        "rules": {
-          "nursery": {},
-          "style": {
-            "noProcessEnv": "off"
-          }
-        }
-      }
-    },
     // ui components a11y
     {
       "includes": ["**/packages/ui/src/**/*.tsx"],
@@ -237,32 +225,6 @@
           "a11y": {
             // most are aria-hidden or otherwise have default title
             "noSvgWithoutTitle": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["apps/**"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "paths": {
-                  "cn": {
-                    "importNames": ["cn", "twMerge"],
-                    "message": "Import `cn` from '@workspace/ui/cn' because it is configured with custom theme tokens."
-                  }
-                },
-                "patterns": [
-                  {
-                    "group": ["**/node_modules/**"],
-                    "message": "Do not import directly from node_modules."
-                  }
-                ]
-              }
-            }
           }
         }
       }

@@ -41,6 +41,11 @@ export default {
 
     const response = await requestHandler(request, contextProvider)
 
+    // preserve WebSocket upgrades: cloning a 101 response throws and drops its webSocket property
+    if (response.status === 101) {
+      return response
+    }
+
     // copy response because headers may be immutable (e.g. redirects)
     // static assets bypass the worker; refer to `public/_headers` for their security headers
     const securedResponse = new Response(response.body, response)

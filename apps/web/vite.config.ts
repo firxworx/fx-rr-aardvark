@@ -11,9 +11,6 @@ import { defineConfig, type UserConfig } from 'vite'
  *
  * Local state is persisted to workspace root to support shared resources
  * such as D1 databases across multiple apps in the workspace.
- *
- * LightningCSS is used vs. default postcss because it handles css in comments better
- * and appears to have better support for complex tailwind selectors.
  */
 export default defineConfig(
   (): UserConfig => ({
