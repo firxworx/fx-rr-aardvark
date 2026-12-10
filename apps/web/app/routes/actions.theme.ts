@@ -2,8 +2,8 @@ import { data, href, redirect } from 'react-router'
 
 import type { Route } from './+types/actions.theme'
 
-import { getSameHostReferrer } from '@workspace/core/request-origin'
 import { THEME_INPUT_NAME, type ThemeMode, zThemeMode } from '@workspace/core/theme'
+import { getSameHostReferrer } from '@workspace/security/request-origin'
 import { getThemeSetCookieHeaderValue } from '@/lib/theme.server'
 
 /**

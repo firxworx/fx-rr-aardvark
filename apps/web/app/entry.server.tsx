@@ -3,9 +3,9 @@ import type { EntryContext, HandleErrorFunction } from 'react-router'
 import { isRouteErrorResponse, type RouterContextProvider, ServerRouter } from 'react-router'
 import { isbot } from 'isbot'
 
-import { createContentSecurityPolicy, serializeContentSecurityPolicy } from '@workspace/core/csp'
-import { isCrossOriginWrite } from '@workspace/core/request-origin'
 import { createLogger } from '@workspace/logger'
+import { createContentSecurityPolicy, serializeContentSecurityPolicy } from '@workspace/security/csp'
+import { isCrossOriginWrite } from '@workspace/security/request-origin'
 import { nonceContext } from '@/context.server'
 import { NonceContextProvider } from '@/lib/nonce.context'
 import { requestLogging } from '@/lib/request-logging.server'
@@ -36,7 +36,7 @@ export default async function handleRequest(
   // retrieve nonce created in worker entrypoint and provided to react-router
   const { nonce } = contextProvider.get(nonceContext)
 
-  // add content security policy (CSP) header with nonce value (refer to @workspace/core/csp for the policy)
+  // add content security policy (CSP) header with nonce value (refer to @workspace/security/csp for the policy)
   const csp = createContentSecurityPolicy({ nonce, isDevelopment: IS_DEV_BUILD })
   responseHeaders.set('Content-Security-Policy', serializeContentSecurityPolicy(csp))
 

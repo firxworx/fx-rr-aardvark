@@ -1,5 +1,5 @@
 /**
- * Security response headers (other than CSP; refer to `@workspace/core/csp`).
+ * Security response headers (other than CSP; refer to `@workspace/security/csp`).
  *
  * Worker responses receive these headers via `applySecurityHeaders()` in the worker entrypoint.
  *

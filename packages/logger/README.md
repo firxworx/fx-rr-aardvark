@@ -1,7 +1,8 @@
 # @workspace/logger
 
-Structured logging for server code with [LogTape](https://logtape.org): JSON for Cloudflare Workers Logs and readable
-lines in development. Refer to [docs/logging.md](../../docs/logging.md) for usage and Cloudflare settings.
+Structured logging for server code with [LogTape](https://logtape.org): JSON for Cloudflare Workers Logs and readable lines in development.
+
+Refer to [docs/logging.md](../../docs/logging.md) for usage and Cloudflare settings.
 
 ## Exports
 

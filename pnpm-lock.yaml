@@ -344,6 +344,9 @@ importers:
       '@workspace/logger':
         specifier: workspace:*
         version: link:../../packages/logger
+      '@workspace/security':
+        specifier: workspace:*
+        version: link:../../packages/security
       '@workspace/seo':
         specifier: workspace:*
         version: link:../../packages/seo
@@ -433,6 +436,22 @@ importers:
       '@logtape/logtape':
         specifier: 'catalog:'
         version: 2.4.3
+      '@workspace/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@workspace/tsconfig':
+        specifier: workspace:*
+        version: link:../../tooling/tsconfig
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
+  packages/security:
+    dependencies:
       '@workspace/core':
         specifier: workspace:*
         version: link:../core

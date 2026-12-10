@@ -13,7 +13,7 @@
 
 import type { MiddlewareFunction } from 'react-router'
 
-import { isCrossOriginWrite } from '@workspace/core/request-origin'
+import { isCrossOriginWrite } from '@workspace/security/request-origin'
 
 export function crossOriginMiddleware(): MiddlewareFunction {
   return async function crossOriginMiddleware({ request }, next) {

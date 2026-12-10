@@ -279,7 +279,7 @@ function toRouteSlug(route: string): string {
 /**
  * Known benign console messages excluded from diagnostics so `--strict` does not fail on them.
  *
- * - `bluetooth`: the Permissions-Policy header (`@workspace/core/security-headers`) intentionally
+ * - `bluetooth`: the Permissions-Policy header (`@workspace/security/security-headers`) intentionally
  *   includes `bluetooth=()`. Chromium on Linux (Playwright's bundled browser) has Web Bluetooth off by
  *   default and warns "Unrecognized feature" on every page. An upcoming Chromium release is expected to
  *   fix this; remove the entry once it no longer appears.

@@ -5,8 +5,9 @@
  * passed to react-router's `<ServerRouter>`, `<Links>`, `<Scripts>`, `<ScrollRestoration>`
  * and any app-rendered inline `<script>` elements.
  *
- * Update the policy to support application requirements and to allow any third-party
- * resources (CDNs, fonts, analytics, image hosts, etc.) the app loads.
+ * Pass `extend` to append third-party sources (CDNs, fonts, analytics, image hosts, etc.) or
+ * new directives without modifying the baseline; edit the returned `CspDirectives` object
+ * directly if a directive needs full replacement.
  *
  * Future considerations:
  *
@@ -21,7 +22,7 @@
  * @module
  */
 
-import { invariant } from './helpers/invariant'
+import { invariant } from '@workspace/core/helpers'
 
 /**
  * CSP directives keyed by directive name (e.g. `script-src`) with a list of source values.
@@ -38,6 +39,9 @@ export interface ContentSecurityPolicyOptions {
    * Do not use to distinguish between Cloudflare environments (e.g. preview vs. production).
    */
   isDevelopment: boolean
+
+  /** Appends unique sources to existing directives (or adds new directives) without removing baseline sources. */
+  extend?: Readonly<Partial<CspDirectives>>
 }
 
 const NONCE_BYTE_LENGTH = 16
@@ -53,16 +57,21 @@ export function createCspNonce(): string {
 }
 
 /**
- * Create the app's CSP directives for the given per-request nonce.
+ * Create the baseline CSP directives for the given per-request nonce, optionally extended with
+ * additional directive sources.
  *
  * @throws {InvariantAssertionError} if `nonce` is empty
  */
-export function createContentSecurityPolicy({ nonce, isDevelopment }: ContentSecurityPolicyOptions): CspDirectives {
+export function createContentSecurityPolicy({
+  nonce,
+  isDevelopment,
+  extend,
+}: ContentSecurityPolicyOptions): CspDirectives {
   invariant(nonce.trim() !== '', 'CSP nonce must be a non-empty string')
 
   const nonceSource = `'nonce-${nonce}'`
 
-  return {
+  const directives: CspDirectives = {
     'default-src': ["'self'"],
     'script-src': ["'self'", nonceSource, "'strict-dynamic'"],
 
@@ -93,6 +102,19 @@ export function createContentSecurityPolicy({ nonce, isDevelopment }: ContentSec
     // safety net (cloudflare is expected to enforce https upstream of workers)
     ...(isDevelopment ? undefined : { 'upgrade-insecure-requests': [] }),
   }
+
+  if (extend !== undefined) {
+    for (const [name, sources] of Object.entries(extend)) {
+      if (sources === undefined) {
+        continue
+      }
+
+      const existing = Object.hasOwn(directives, name) ? (directives[name] ?? []) : []
+      directives[name] = [...new Set([...existing, ...sources])]
+    }
+  }
+
+  return directives
 }
 
 /**

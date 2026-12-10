@@ -5,12 +5,12 @@ React Router Framework Mode (SSR) application on Cloudflare Workers with Tailwin
 - `/workers/app.ts` - worker entrypoint (validates environment variables at startup; provides `cloudflareContext`,
   `envContext`, and `nonceContext` to react-router context; applies security headers)
 - `/public/_headers` - cache and security headers for static assets (keep security headers in sync with
-  `@workspace/core/security-headers`)
+  `@workspace/security/security-headers`)
 - `/public/assets` - **must not exist**: `/assets/` is reserved for build output, which is cached as immutable
 - `app/constants.ts` - key constants and configuration
 - `app/seo.ts` - site-wide SEO values (title, description, share image; refer to `docs/seo.md`)
 - `app/env.server.ts` - zod v4 schema for environment variables (read them with `context.get(envContext)`)
-- `app/entry.server.tsx` - server entrypoint that sets the CSP header (policy defined in `@workspace/core/csp`)
+- `app/entry.server.tsx` - server entrypoint that sets the CSP header (policy defined in `@workspace/security/csp`)
 - `app/entry.client.tsx` - client entrypoint with error hooks (attach an error tracker in `app/lib/report-client-error.ts`)
 - `app/middleware` - middleware registered in `app/root.tsx` (cross-origin request protection, trailing slash
   redirects, server-initiated toasts)
