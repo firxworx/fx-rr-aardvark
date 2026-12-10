@@ -37,8 +37,8 @@ export default function IndexRoute({ loaderData: { mode } }: Route.ComponentProp
         heading="Styling"
         description={
           <p>
-            TailwindCSS is configured to meet the requirements of both <Pkg>coss-ui</Pkg> and <Pkg>shadcn/ui</Pkg> to
-            support components from either registry.
+            Components built on <Pkg>Base UI</Pkg> and styled with TailwindCSS, with <Pkg>coss-ui</Pkg> as the
+            reference.
           </p>
         }
         features={stylingFeatures}

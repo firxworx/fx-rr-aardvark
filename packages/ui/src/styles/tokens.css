@@ -1,15 +1,22 @@
 /*
- * Source of truth for theme tokens related to coss-ui and shadcn/ui.
+ * Theme tokens: semantic tokens (surface, intent, chrome, status, chart, sidebar) and custom app tokens
+ * (selection, scrollbar, link).
  *
- * Revised from original to use `light-dark()` instead of a separate set of `.dark`
- * theme tokens for a single set of css variables that work in both light and dark mode.
+ * Names follow the shadcn/ui convention that coss-ui also uses (`x` is a surface and `x-foreground` is the color of text
+ * and icons on it), so classes in coss-ui and shadcn/ui code such as `bg-popover` work as written.
  *
- * Started from the coss-ui palette and revised (not kept in sync with either library):
+ * Each token is a single `light-dark()` value instead of separate `:root` and `.dark` sets.
+ *
+ * Initially based on the coss-ui palette then customized (not kept in sync with it):
  * - greys are fixed oklch values (vs. `color-mix()`) so devtools show the real color and values are easy to mix
  *   - light surfaces: background 1 > card 0.9925 > sidebar 0.985 (neutral-50)
  *   - dark surfaces: sidebar 0.18 < background 0.2 < card and popover 0.22
  *   - muted and sidebar text meet WCAG AA (4.5:1) on every surface including muted and accent fills
  * - muted, accent, secondary, border, and input are translucent so they layer on any surface
+ *
+ * Tailwind ignores names that are not defined and does not report them (refer to `test/styles/tokens.test.ts`).
+ *
+ * Colors are defined using oklch color space and oklab is used for color-mix().
  */
 :root {
   --radius: 0.625rem;
@@ -17,7 +24,7 @@
   /* surface & text */
   --background: light-dark(var(--color-white), oklch(0.2 0 0));
   --foreground: light-dark(var(--color-neutral-800), var(--color-neutral-100));
-  /* light: tinted vs. background (coss-ui and shadcn/ui use white) so cards stand apart without a shadow */
+  /* light: tinted vs. background (coss-ui uses white) so cards stand apart without a shadow */
   --card: light-dark(oklch(0.9925 0 0), oklch(0.22 0 0));
   --card-foreground: light-dark(var(--color-neutral-800), var(--color-neutral-100));
   --popover: light-dark(var(--color-white), oklch(0.22 0 0));
@@ -39,16 +46,14 @@
   --ring: light-dark(var(--color-sky-400), var(--color-sky-500));
 
   /*
-   * status tokens - coss-ui only (except for destructive which is shared)
+   * status tokens (from coss-ui):
+   * - `x` is a solid surface (e.g. a destructive button with white text)
+   * - `x-foreground` is colored text and icons on the page or on a tint of `x` (e.g. `bg-destructive/10`)
    *
-   * shadcn/ui defines `--destructive` alone and expects `text-white` foreground;
-   * coss-ui uses status tokens like `--destructive` as surface background
-   * with `*--foreground` companion for text/icons.
-   *
-   * this can lead to styling differences when integrating coss-ui and shadcn/ui components
-   * so take care to ensure any destructive text is legible and the overall look-and-feel is consistent.
+   * palette choices:
+   * - destructive dark: red-500 with 10% white mixed in oklab: destructive text, icons, and borders contrast more with
+   *   dark surfaces (5.5:1 on background vs. 4.7:1), but white text on it drops below AA (3.3:1 vs. 3.8:1)
    */
-  /* dark: red-500 with 10% white mixed in oklab */
   --destructive: light-dark(var(--color-red-500), oklch(0.673 0.213 25.331));
   --destructive-foreground: light-dark(var(--color-red-700), var(--color-red-400));
   --info: var(--color-blue-500);
@@ -58,14 +63,14 @@
   --warning: var(--color-amber-500);
   --warning-foreground: light-dark(var(--color-amber-700), var(--color-amber-400));
 
-  /* chart- shadcn/ui only */
+  /* chart series colors (inspired by shadcn/ui) */
   --chart-1: light-dark(var(--color-blue-600), var(--color-blue-400));
   --chart-2: light-dark(var(--color-amber-500), var(--color-amber-400));
   --chart-3: light-dark(var(--color-teal-600), var(--color-teal-400));
   --chart-4: light-dark(var(--color-rose-600), var(--color-rose-400));
   --chart-5: light-dark(var(--color-violet-600), var(--color-violet-400));
 
-  /* sidebar - shared */
+  /* sidebar */
   --sidebar: light-dark(var(--color-neutral-50), oklch(0.18 0 0));
   --sidebar-foreground: light-dark(oklch(0.53 0 0), oklch(0.71 0 0));
   --sidebar-primary: light-dark(var(--color-neutral-800), var(--color-neutral-100));
@@ -74,6 +79,21 @@
   --sidebar-accent-foreground: light-dark(var(--color-neutral-800), var(--color-neutral-100));
   --sidebar-border: light-dark(oklch(0 0 0 / 6%), oklch(1 0 0 / 5%));
   --sidebar-ring: var(--color-neutral-400);
+
+  /*
+   * custom app tokens: (original to this workspace; not from coss-ui or shadcn/ui)
+   * - selection, scrollbar: global look and feel (base styles in globals.css)
+   * - link: text colors legible on background, card, and popover surfaces
+   */
+  --selection: light-dark(var(--color-sky-200), var(--color-sky-800));
+  --selection-foreground: light-dark(var(--color-sky-800), var(--color-sky-50));
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: light-dark(var(--color-neutral-300), var(--color-neutral-700));
+  --link: light-dark(var(--color-sky-800), var(--color-sky-300));
+  --link-hover: light-dark(
+    color-mix(in oklab, var(--color-sky-800) 50%, var(--color-sky-700)),
+    color-mix(in oklab, var(--color-sky-300) 50%, var(--color-sky-200))
+  );
 }
 
 @theme inline {
@@ -85,7 +105,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* surface & text - shared */
+  /* surface & text */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -93,7 +113,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
 
-  /* intent - shared */
+  /* intent */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -103,12 +123,12 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
 
-  /* chrome - shared */
+  /* chrome */
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* status - coss-ui only (shadcn has destructive too) */
+  /* status */
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-info: var(--info);
@@ -118,14 +138,14 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
 
-  /* chart utilities - shadcn/ui only */
+  /* chart */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* sidebar - shared */
+  /* sidebar */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -134,4 +154,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* app tokens */
+  --color-selection: var(--selection);
+  --color-selection-foreground: var(--selection-foreground);
+  --color-scrollbar-track: var(--scrollbar-track);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
 }

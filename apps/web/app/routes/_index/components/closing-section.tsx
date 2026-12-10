@@ -1,6 +1,6 @@
 import './closing-section.css'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 import { LayoutContainer } from '@/layout/app-layout'
 import { Mascot } from './mascot'
 

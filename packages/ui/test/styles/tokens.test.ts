@@ -13,7 +13,6 @@ const NODE_MODULES_DIR = join(import.meta.dirname, '../../node_modules')
 const PACKAGE_STYLESHEETS: Record<string, string> = {
   tailwindcss: join(NODE_MODULES_DIR, 'tailwindcss/index.css'),
   'tw-animate-css': join(NODE_MODULES_DIR, 'tw-animate-css/dist/tw-animate.css'),
-  'shadcn/tailwind.css': join(NODE_MODULES_DIR, 'shadcn/dist/tailwind.css'),
 }
 
 // e.g. `text-primary-foreground` and `bg-primary/90`, with or without variants (`hover:bg-primary/90`)

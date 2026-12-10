@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Link } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 import { LayoutContainer } from '@/layout/app-layout'
 import { GitHubIcon } from './github-icon'
 import { Mascot } from './mascot'
@@ -39,7 +39,7 @@ export function HeroSection({ className }: { className?: string }): React.JSX.El
               rel="noopener noreferrer"
               target="_blank"
               to={GITHUB_REPO_URL}
-              className="flex items-center gap-2 px-4 py-2 bg-P-link/7 hover:bg-P-link/10 border border-border rounded-lg font-semibold text-P-link tracking-tight transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-link/7 hover:bg-link/10 border border-border rounded-lg font-semibold text-link tracking-tight transition-colors"
             >
               <GitHubIcon className="size-5" aria-hidden="true" />
               <span className="inline sm:hidden">
@@ -163,7 +163,7 @@ function FeatureGroupCard({ group }: { group: FeatureGroup }): React.JSX.Element
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-6">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-P-link/10 text-P-link">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-link/10 text-link">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <h3 className="text-lg font-semibold tracking-tight">{group.heading}</h3>

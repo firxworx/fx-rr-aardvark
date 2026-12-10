@@ -7,7 +7,7 @@
 
 import { Loader2Icon } from 'lucide-react'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 
 export function Spinner({ className, ...restProps }: React.ComponentProps<'svg'>): React.JSX.Element {
   return (

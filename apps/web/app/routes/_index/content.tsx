@@ -108,12 +108,12 @@ export const stylingFeatures = [
     description: 'Modern CSS approach to theming that works without JS.',
   },
   {
-    title: 'coss-ui',
-    description: 'Pre-installed tokens, base styles, and animations.',
+    title: 'Base UI',
+    description: 'Accessible, unstyled components with focus and keyboard handling built in.',
   },
   {
-    title: 'shadcn/ui',
-    description: 'Pre-installed tokens, theming, and animations.',
+    title: 'tokens',
+    description: 'Semantic colors named as in coss-ui and shadcn/ui, plus chart colors.',
   },
 ] satisfies FeatureItem[]
 

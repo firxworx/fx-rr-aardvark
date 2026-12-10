@@ -15,13 +15,6 @@
     "https://biomejs.dev/": true,
     "https://unpkg.com": true
   },
-  "json.schemas": [
-    {
-      "fileMatch": ["components.json"],
-      "url": "https://ui.shadcn.com/schema.json"
-    }
-  ],
-
   // ensure these align with tailwind configuration for intellisense to compute correct values
   "tailwindCSS.rootFontSize": 16,
   "tailwindCSS.codeActions": true,

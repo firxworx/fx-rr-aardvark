@@ -1,6 +1,7 @@
 'use client'
 
 /**
+ * Toast component for displaying transient messages to the user, based on coss-ui:
  * https://coss.com/ui/docs/components/toast
  *
  * @see {@link src/styles/animations.css} toast animations related to this component
@@ -11,7 +12,7 @@ import type React from 'react'
 import { Toast } from '@base-ui/react/toast'
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 import { buttonVariants } from '@workspace/ui/variants/button.variants'
 
 const TOAST_ICONS = {

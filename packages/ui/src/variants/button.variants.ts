@@ -11,13 +11,13 @@ const defaultSize = clsx('h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pe-2 has
 const defaultIconSize = clsx('size-8')
 
 /**
- * Refer to `forms.css` for global form default styles that replace some of the shadcn/ui styles.
+ * Refer to `forms.css` for global form default styles shared with inputs and other controls.
  *
- * Customized from shadcn/ui defaults with coss-ui compatibility, so components vendored from
- * either library render correctly against this single cva:
+ * Started from the shadcn/ui and coss-ui button variants:
  *
- * - all shadcn + coss-ui variant/size names are present; local aliases: variant `primary` of `default`,
- *   sizes `md` of `default` and `icon-md` of `icon` (cva defaults are variant `primary`, size `md`)
+ * - variant and size names follow coss-ui (a superset of shadcn/ui's), so code ported from either needs no renames;
+ *   local aliases: variant `primary` of `default`, sizes `md` of `default` and `icon-md` of `icon` (cva defaults are
+ *   variant `primary`, size `md`)
  * - `relative` on base: coss-ui's loading indicator is absolutely positioned within the button
  * - `data-loading:*` base styles pair with the Button's `loading` state (coss-ui)
  * - per-variant `*:data-[slot=button-loading-indicator]:text-*` so the spinner stays visible
@@ -27,11 +27,10 @@ const defaultIconSize = clsx('size-8')
  *
  * Destructive is split by use case:
  *
- * - `destructive`: hard — solid destructive bg with white text (coss-ui style; shadcn/ui's base-nova
- *   style uses a soft `bg-destructive/10` tint instead)
+ * - `destructive`: hard — solid destructive bg with white text (as coss-ui)
  * - `destructive-outline`: coss-ui's outline treatment with destructive hover affordance
  *
- * Colors are coss-ui/shadcn tokens (see shadcn.css) except for links (see palette.css). The tokens are defined with
+ * Colors are tokens from tokens.css (`link` for the link variant). The tokens are defined with
  * light-dark() so there are no `dark:` overrides. Hover states mostly use the opacity modifier as coss-ui does (`ghost`
  * uses a solid accent fill); `secondary` tints with `secondary-foreground` instead: its token is nearly transparent so
  * a lower opacity is not visible.
@@ -46,7 +45,7 @@ export const buttonVariants = cva(
     'text-sm font-medium whitespace-nowrap',
     'border-transparent bg-clip-padding',
 
-    // disabled styles: forms.css globals apply the same ones; kept so the cva stands alone like shadcn/ui and coss-ui
+    // disabled styles: forms.css globals apply the same ones; kept so the cva also works outside `data-slot="button"`
     'disabled:pointer-events-none disabled:opacity-50',
     // `aria-disabled` without `disabled`: buttons focusable while disabled (e.g. loading) and disabled links
     'aria-disabled:pointer-events-none aria-disabled:opacity-50',
@@ -103,9 +102,9 @@ export const buttonVariants = cva(
           '*:data-[slot=button-loading-indicator]:text-destructive-foreground',
         ),
         link: clsx(
-          'text-P-link underline-offset-4',
-          'hover:text-P-link-hover hover:underline data-pressed:underline',
-          '*:data-[slot=button-loading-indicator]:text-P-link',
+          'text-link underline-offset-4',
+          'hover:text-link-hover hover:underline data-pressed:underline',
+          '*:data-[slot=button-loading-indicator]:text-link',
         ),
       },
       size: {

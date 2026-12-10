@@ -18,7 +18,6 @@
       "!.vscode/**/*.code-snippets"
 
       // examples to disable biome for certain files/folders
-      // "!**/packages/ui/src/_shadcn/**/*", // when using custom directory for cli-managed components
       // "!**/packages/ui/src/**/*", // disable biome for all ui package source files
     ]
   },
@@ -144,7 +143,7 @@
             "paths": {
               "cn": {
                 "importNames": ["cn", "twMerge"],
-                "message": "Import `cn` from '@workspace/ui/lib/style' because it is configured with custom theme tokens."
+                "message": "Import `cn` from '@workspace/ui/cn' because it is configured with custom theme tokens."
               }
             },
             "patterns": [
@@ -182,23 +181,6 @@
         "rules": {
           "complexity": {
             "useLiteralKeys": "off"
-          }
-        }
-      }
-    },
-    // looser standards for shadcn cli managed components (for ease of maintainability / merging)
-    {
-      "includes": ["**/_shadcn/**/*.tsx"],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "noLabelWithoutControl": "off",
-            "useSemanticElements": "off"
-          },
-          "suspicious": {
-            "noArrayIndexKey": "off",
-            "noDoubleEquals": "off",
-            "noExplicitAny": "off"
           }
         }
       }
@@ -270,7 +252,7 @@
                 "paths": {
                   "cn": {
                     "importNames": ["cn", "twMerge"],
-                    "message": "Import `cn` from '@workspace/ui/lib/style' because it is configured with custom theme tokens."
+                    "message": "Import `cn` from '@workspace/ui/cn' because it is configured with custom theme tokens."
                   }
                 },
                 "patterns": [

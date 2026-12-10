@@ -45,7 +45,11 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 ## Styling
 
 - Read `docs/styling.md` before changing global styles, tokens, the theme, or view transitions.
-- Tokens are designed for compatibility with coss-ui and shadcn/ui
+- Components are built on Base UI; read `docs/styling.md` "Building Components" before adding or changing one.
+  - Interactive (dialog, menu, select, tooltip, etc.): build from Base UI parts; read the coss-ui version first for
+    structure and details, then adapt it. Never hand-roll focus, keyboard, or ARIA behaviour.
+  - Presentational (card, badge, skeleton, etc.): write directly, following existing `packages/ui` components.
+- Token names follow shadcn/ui and coss-ui (`bg-background`, `text-muted-foreground`): keep them.
 - Tokens use `light-dark()` CSS. One class covers both modes:
   - **Never** write `dark:` color variants unless absolutely necessary.
   - Non-color `dark:` variants (rare) are allowed.
@@ -78,7 +82,7 @@ Deploys via wrangler; app has `wrangler.jsonc`.
   - Never create values or clients from secrets at module scope: an isolate may be reused after a secret changes.
   - Add new variables to the schema in `app/env.server.ts`.
 - Import shared components from `@workspace/ui`; do not duplicate components into the app.
-- Consider if coss-ui then shadcn/ui has a component before creating a new one.
+- Check `@workspace/ui`, then coss-ui (as a reference for a new `packages/ui` component), before building UI in the app.
 - Validate all input at the boundary with Zod schemas.
 - SEO: set `seo` in a route `handle` or return it from the loader:
   - Read `docs/seo.md` before adding a route or changing SEO values

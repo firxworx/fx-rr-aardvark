@@ -3,7 +3,9 @@
  */
 @theme {
   /*
-   * shadcn accordion animations with added opacity.
+   * accordion animations adapted from shadcn/ui `tailwind.css` (shadcn@4.23.0): added opacity, and the height comes
+   * from Base UI's `--accordion-panel-height` only (shadcn also reads Radix's `--radix-accordion-content-height`).
+   * https://github.com/shadcn-ui/ui/blob/shadcn%404.23.0/packages/shadcn/src/tailwind.css
    */
   --animate-accordion-down: accordion-down var(--tw-animation-duration, var(--tw-duration, 200ms))
     var(--tw-ease, ease-out) var(--tw-animation-delay, 0s) var(--tw-animation-iteration-count, 1)
@@ -25,14 +27,14 @@
       opacity: 0;
     }
     to {
-      height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto));
+      height: var(--accordion-panel-height, auto);
       opacity: 1;
     }
   }
 
   @keyframes accordion-up {
     from {
-      height: var(--radix-accordion-content-height, var(--accordion-panel-height, auto));
+      height: var(--accordion-panel-height, auto);
       opacity: 1;
     }
     to {

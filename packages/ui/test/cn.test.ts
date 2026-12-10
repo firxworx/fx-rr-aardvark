@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { cn } from '../../src/lib/style'
+import { cn } from '../src/cn'
 
-// pnpm --filter @workspace/ui test test/lib/style.test.ts
+// pnpm --filter @workspace/ui test test/cn.test.ts
 
 describe('cn', () => {
   it('joins conditional, object, and array class values', () => {
