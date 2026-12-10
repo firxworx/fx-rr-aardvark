@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@import "./palette.css";
 @import "./typeset.css";
 @import "./utilities.css";
 @import "./variants.css";
@@ -83,7 +82,7 @@
   *::before,
   *::after {
     scrollbar-width: thin;
-    scrollbar-color: var(--P-scrollbar-thumb) var(--P-scrollbar-track);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
   * {
@@ -94,7 +93,7 @@
     scroll-behavior: smooth;
     scrollbar-gutter: stable both-edges;
     scrollbar-width: thin;
-    scrollbar-color: var(--P-scrollbar-thumb) var(--P-scrollbar-track);
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -106,7 +105,7 @@
   body {
     /* relative enables backdrop-filter to work in iOS26+ safari per base-ui docs */
     @apply relative bg-background text-foreground font-sans antialiased;
-    @apply selection:bg-P-selection selection:text-P-selection-foreground;
+    @apply selection:bg-selection selection:text-selection-foreground;
   }
 
   b,

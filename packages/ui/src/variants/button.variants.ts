@@ -30,7 +30,7 @@ const defaultIconSize = clsx('size-8')
  * - `destructive`: hard — solid destructive bg with white text (as coss-ui)
  * - `destructive-outline`: coss-ui's outline treatment with destructive hover affordance
  *
- * Colors are semantic tokens (see tokens.css) except for links (see palette.css). The tokens are defined with
+ * Colors are tokens from tokens.css (`link` for the link variant). The tokens are defined with
  * light-dark() so there are no `dark:` overrides. Hover states mostly use the opacity modifier as coss-ui does (`ghost`
  * uses a solid accent fill); `secondary` tints with `secondary-foreground` instead: its token is nearly transparent so
  * a lower opacity is not visible.
@@ -102,9 +102,9 @@ export const buttonVariants = cva(
           '*:data-[slot=button-loading-indicator]:text-destructive-foreground',
         ),
         link: clsx(
-          'text-P-link underline-offset-4',
-          'hover:text-P-link-hover hover:underline data-pressed:underline',
-          '*:data-[slot=button-loading-indicator]:text-P-link',
+          'text-link underline-offset-4',
+          'hover:text-link-hover hover:underline data-pressed:underline',
+          '*:data-[slot=button-loading-indicator]:text-link',
         ),
       },
       size: {
