@@ -1,13 +1,13 @@
 /*
- * Theme tokens: semantic tokens (surface, intent, chrome, status, chart, sidebar) and app tokens (selection,
- * scrollbar, link).
+ * Theme tokens: semantic tokens (surface, intent, chrome, status, chart, sidebar) and custom app tokens
+ * (selection, scrollbar, link).
  *
  * Names follow the shadcn/ui convention that coss-ui also uses (`x` is a surface and `x-foreground` is the color of text
  * and icons on it), so classes in coss-ui and shadcn/ui code such as `bg-popover` work as written.
  *
  * Each token is a single `light-dark()` value instead of separate `:root` and `.dark` sets.
  *
- * Started from the coss-ui palette and revised (not kept in sync with it):
+ * Initially based on the coss-ui palette then customized (not kept in sync with it):
  * - greys are fixed oklch values (vs. `color-mix()`) so devtools show the real color and values are easy to mix
  *   - light surfaces: background 1 > card 0.9925 > sidebar 0.985 (neutral-50)
  *   - dark surfaces: sidebar 0.18 < background 0.2 < card and popover 0.22
@@ -46,10 +46,14 @@
   --ring: light-dark(var(--color-sky-400), var(--color-sky-500));
 
   /*
-   * status tokens (from coss-ui): `x` is a solid surface (e.g. a destructive button with white text) and
-   * `x-foreground` is colored text and icons on the page or on a tint of `x` (e.g. `bg-destructive/10`).
+   * status tokens (from coss-ui):
+   * - `x` is a solid surface (e.g. a destructive button with white text)
+   * - `x-foreground` is colored text and icons on the page or on a tint of `x` (e.g. `bg-destructive/10`)
+   *
+   * palette choices:
+   * - destructive dark: red-500 with 10% white mixed in oklab: destructive text, icons, and borders contrast more with
+   *   dark surfaces (5.5:1 on background vs. 4.7:1), but white text on it drops below AA (3.3:1 vs. 3.8:1)
    */
-  /* dark: red-500 with 10% white mixed in oklab */
   --destructive: light-dark(var(--color-red-500), oklch(0.673 0.213 25.331));
   --destructive-foreground: light-dark(var(--color-red-700), var(--color-red-400));
   --info: var(--color-blue-500);
@@ -77,7 +81,7 @@
   --sidebar-ring: var(--color-neutral-400);
 
   /*
-   * app tokens: not in coss-ui or shadcn/ui, so copied code never uses them
+   * custom app tokens: (original to this workspace; not from coss-ui or shadcn/ui)
    * - selection, scrollbar: global look and feel (base styles in globals.css)
    * - link: text colors legible on background, card, and popover surfaces
    */

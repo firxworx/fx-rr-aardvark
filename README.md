@@ -2,13 +2,13 @@
 
 A basic pnpm workspace (monorepo) boilerplate with react-router v8 framework mode (SSR) for deployment to Cloudflare Workers.
 
-With biome for lint/format and pnpm catalog + syncpack for dependency version management.
+With biome for lint/format and pnpm catalog (complemented by `syncpack`) for dependency version management.
 
 Preview: https://aardvark-web.bitcurve.workers.dev/
 
 ## Features
 
-A lightweight project starter stack intended to save time but not go too far and get in the way.
+A project starter stack intended to save time but not go too far and get in the way.
 
 App Features:
 
@@ -21,7 +21,8 @@ App Features:
 Styling:
 
 - [base-ui](https://base-ui.com/) configuration with recommendations from docs (`CSPProvider`, root element, body classes, etc.)
-- tailwindcss v4 configured to support _both_ coss-ui _and_ shadcn/ui component registries
+- tailwindcss v4 with semantic tokens, variants, and utilities for components built on Base UI, with
+  [coss-ui](https://coss.com/ui) as the reference
 
 Typography:
 
@@ -37,9 +38,11 @@ Light/Dark:
 
 ## Styling
 
-The palette tokens of [coss-ui](https://coss.com/ui/docs) and [shadcn/ui](https://ui.shadcn.com/) are merged into a single set of tokens and separate `:root` (light) and `.dark` (dark) colors are combined into single `light-dark()` definitions under `:root`.
+Components are built on [Base UI](https://base-ui.com/) with [coss-ui](https://coss.com/ui/docs) serving as reference for styling and component composition.
 
-As coss-ui was inspired by shadcn/ui the tokens are almost completely compatible.
+Semantic token names are based on coss-ui and [shadcn/ui](https://ui.shadcn.com/) for familiarity. Palette definitions have been revised so each token is defined once with `light-dark()` instead of separate `:root` (light) and `.dark` (dark) sets.
+
+Advances in LLMs have influenced the approach to abandon specific component registries and the `shadcn` CLI.
 
 Refer to [docs/styling.md](./docs/styling.md) for key details on styling, tokens, and light/dark theme.
 
