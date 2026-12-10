@@ -13,7 +13,7 @@ The default output is: `apps/web/public/images/og-default.png`; `image` in `apps
 ## Procedure
 
 1. Get the values: site host (eyebrow), brand, tagline. Defaults:
-   - host of the production `SITE_URL` in `apps/web/wrangler.jsonc`
+   - host of `SITE_URL` (production) at the top of `apps/web/cloudflare.config.ts`
    - `APP_NAME` in `apps/web/app/constants.ts`
    - `defaultDescription` in `apps/web/app/seo.ts`
 

@@ -2,8 +2,8 @@
 
 You can set up the workspace manually, with the included setup script, or with an agent skill.
 
-After setup remove the `apps/web/wrangler.jsonc` entry from `.gitignore` and commit this file (the setup script and
-the skill can do this for you).
+The app deploys with the [`cf` CLI](https://developers.cloudflare.com/cf/) (a dev dependency of `apps/web`; Wrangler
+is not used). Its configuration `apps/web/cloudflare.config.ts` is committed: the setup script sets the project values (worker name and site URLs) at the top of the file. They are public, so never put secrets or the account ID there.
 
 ## Pre-Setup
 
@@ -17,47 +17,54 @@ Review `.editorconfig` and adjust to your preferences or delete this file.
 
 This applies to every setup option below.
 
-If your Cloudflare login has access to more than one account, `wrangler` will prompt which account to use for each
-command and will fail where it cannot ask (e.g. CI or an agent).
-
-Set the account ID in one of two ways:
-
-- Add `apps/web/.env` with `CLOUDFLARE_ACCOUNT_ID=<id>` (gitignored: each developer sets their own): `wrangler` loads
-  `.env` and `.env.local` from the directory it runs in into its own environment (the worker only gets names declared
-  under `vars` or `secrets.required`)
-- Add `"account_id": "<id>"` at the top level of `wrangler.jsonc` once setup creates it (committed: everyone on your
-  team and CI use the same account; an account ID is not a secret)
-
-To list the Cloudflare accounts associated with your login run:
+`cf` must be authenticated to your Cloudflare account. Sign in and list the accounts of your login:
 
 ```sh
-pnpm --filter web exec wrangler whoami
+pnpm --filter web exec cf auth login
+pnpm --filter web exec cf accounts list
 ```
+
+It's recommended to explicitly set the account ID in `apps/web/.env` even if your Cloudflare credentials are not currently associated with multiple accounts (this file is gitignored: each developer sets their own; for CI set it in the environment):
+
+```sh
+CLOUDFLARE_ACCOUNT_ID=<id>
+```
+
+`cf` and the Cloudflare Vite plugin load `CLOUDFLARE_*` names from `.env` files in `apps/web`; the worker never gets
+them (it only gets the bindings declared in `cloudflare.config.ts`).
+
+Your account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the
+repository.
 
 ## Development Environment
 
-Whichever option you use, set each `SITE_URL` var in `wrangler.jsonc` to the URL the app is served from: your custom
-domain, or `https://<worker_name>.<subdomain>.workers.dev` (the preview worker is `<worker_name>-preview`). The
-`wrangler` CLI has no command that shows your `workers.dev` subdomain: find it under Workers & Pages in the Cloudflare
-dashboard, or let the `cx-workspace-setup` skill look it up with the Cloudflare API.
+Set `SITE_URL` and `PREVIEW_SITE_URL` in `apps/web/cloudflare.config.ts` to the URLs the
+app is served from: your custom domain, or `https://<worker_name>.<subdomain>.workers.dev` (the preview worker is
+`<worker_name>-preview`).
+
+The `cf` CLI does not have a command that shows your `workers.dev` subdomain. You can find it:
+
+- under _Workers & Pages_ in the Cloudflare dashboard
+- in the output of the `cf deploy` command
+- via the Cloudflare API (https://developers.cloudflare.com/api/workers/subdomains/methods/get/)
 
 ### Option 1: Manual Setup
 
 Review and edit the fields in `package.json` including `name`, `description`, `author`, etc.
 
-Copy example wrangler config and `.dev.vars` then edit the values to suit your project:
+Set `WORKER_NAME`, `SITE_URL`, and `PREVIEW_SITE_URL` at the top of `apps/web/cloudflare.config.ts`.
+
+Copy `.dev.vars` (local secrets) from the example:
 
 ```sh
 cd apps/web
 cp .dev.vars.example .dev.vars
-cp wrangler.template.jsonc wrangler.jsonc
 ```
 
-Replace the `__PLACEHOLDER__` values in both files.
+Generate a value for each `__GENERATE_SECRET__` in `.dev.vars` with `openssl rand -base64 32`.
 
-Generate a value for each secret in `.dev.vars` with `openssl rand -base64 32`.
-
-Run `pnpm install` to install dependencies then `pnpm typegen` to generate types (generates wrangler types):
+Run `pnpm install` to install dependencies then `pnpm typegen` to generate types (`cf workers types` and react-router
+types):
 
 ```sh
 pnpm install
@@ -78,14 +85,14 @@ pnpm setup:workspace
 The script is at `scripts/setup.ts` and does the following:
 
 - `package.json`: set `name`, `description`, and `author` (a blank description or author keeps the current value)
-- `apps/web/wrangler.jsonc`: create from `apps/web/wrangler.template.jsonc` and set properties
+- `apps/web/cloudflare.config.ts`: set the worker name and site URLs (`WORKER_NAME`, `SITE_URL`, `PREVIEW_SITE_URL`)
 - `apps/web/.dev.vars`: create from `apps/web/.dev.vars.example`
   - generate a secret for every value with placeholder `__GENERATE_SECRET__`
 - `README.md`: rewrite title
-- `.gitignore`: optionally remove `apps/web/wrangler.jsonc` so it can be committed
 - optionally reset git history
 
-Existing files are never overwritten without `--force` (which writes a `.bak` first) so the script is safe to re-run.
+The script is safe to re-run: `.dev.vars` is never overwritten without `--force` (which writes a `.bak` first), and when
+the workspace name is unchanged the worker name and site URLs default to the current values in `cloudflare.config.ts`.
 
 Pass `--yes` (with `--name`, `--worker`, `--site-url`, ...) to run unattended; or `--help` to view all option flags.
 
@@ -95,7 +102,7 @@ Ask your agent to set up the workspace: the `cx-workspace-setup` skill asks for 
 description, worker name, Cloudflare account, production and preview URLs or a custom domain), shows the planned
 changes, and applies them after you confirm.
 
-The skill runs the setup script, plus sets `APP_NAME` and the default description, adds a custom domain route,
+The skill runs the setup script, plus sets `APP_NAME` and the default description, adds a custom domain,
 and lists what is left to do (refer to [checklist.md](./checklist.md)).
 
 You can safely run the skill again, e.g. to change the worker name or a domain later.
@@ -147,6 +154,7 @@ Review the react-router application config files:
 
 - `apps/web/react-router.config.ts`
 - `apps/web/vite.config.ts`
+- `apps/web/cloudflare.config.ts` (Cloudflare worker configuration)
 
 Customize the application:
 
@@ -156,39 +164,46 @@ Customize the application:
 
 ## Environments
 
-The top level of `apps/web/wrangler.jsonc` is the production environment. The `preview` environment is defined under
-`env` and deploys as a separate worker named `<worker_name>-preview`.
+`apps/web/cloudflare.config.ts` is a function of the Vite mode (`--mode`) that returns the whole configuration for
+that mode (nothing is inherited or merged):
+
+- `development` (the default of `pnpm dev`): local dev server
+- `preview`: a separate worker named `<worker_name>-preview`
+- `production` (the default of builds): the production worker, also used by `vite preview` and the e2e tests
+
+Deploy scripts build with the mode then deploy the build (`cf deploy --prebuilt` deploys the mode recorded in the
+build):
 
 - `pnpm --filter web run deploy` - production
-- `pnpm --filter web run deploy:preview` - preview
+- `pnpm --filter web run deploy:preview` - preview (`react-router build --mode preview`)
+- `pnpm --filter web run deploy:version` - upload a production version without deploying it (refer to
+  [checklist.md](./checklist.md))
 
-The Cloudflare Vite plugin selects the environment at build time with `CLOUDFLARE_ENV` (set by the scripts).
-Do not select an environment with `wrangler deploy --env`: it has no effect on a production build, which deploys to the
-production worker.
+`CLOUDFLARE_ENV` no longer selects an environment: use `--mode` when building.
 
 To add an environment:
 
-- add it under `env` in `wrangler.jsonc` with its own `vars`, `secrets`, and bindings (these are not inherited)
+- handle its mode in `cloudflare.config.ts` (worker name, vars, and bindings)
 - add its name to `ENVIRONMENT` in `apps/web/app/env.server.ts`
 - set its `LOG_LEVEL` (refer to [logging.md](./logging.md))
-- add a deploy script to `apps/web/package.json`
+- add a deploy script to `apps/web/package.json` that builds with `--mode <name>`
 
 ## Secrets
 
 ### Explicit Declaration
 
-This workspace requires secrets to be declared in `secrets.required` in `wrangler.jsonc` (per environment). Deployments
-fail by design when a required secret is not set. `apps/web/workers/app.ts` validates secrets and variables with the
+Secrets are declared with `bindings.secret()` in `cloudflare.config.ts` and their values are set outside it. A deploy
+fails by design when a declared secret is not set. `apps/web/workers/app.ts` validates secrets and variables with the
 schema in `apps/web/app/env.server.ts`.
 
-When `secrets.required` is set, only names in `vars` or `secrets.required` are:
+Locally, only the values of declared secrets are loaded from `.dev.vars` (or `.dev.vars.<mode>` when it exists, instead
+of `.dev.vars`).
 
-- loaded from `.dev.vars`
-- included in Cloudflare generated types (`pnpm typegen`)
+Vars such as `ENVIRONMENT` and `SITE_URL` always come from `cloudflare.config.ts` for the mode: the dev
+server (`pnpm dev`) uses the `development` values and local previews (`pnpm --filter web preview`) the `production`
+values.
 
-Builds include only the declared secrets so local previews (`pnpm --filter web preview`) use the `vars` of the built
-environment (e.g. `ENVIRONMENT` is `production`). The dev server (`pnpm dev`) also applies overrides of `vars` from
-`.dev.vars` (e.g. `ENVIRONMENT` is `development`).
+Generated types (`pnpm typegen`) include the declared bindings only.
 
 ### Working with Secrets & Environment Variables
 
@@ -202,21 +217,28 @@ not `const client = new ApiClient(env.API_KEY)` at the top of a file.
 Details regarding module scope, env caching, and the Cloudflare workers runtime:
 
 - module scope runs once per isolate (an instance of the worker that handles many requests)
-- when only secrets or variables change (`wrangler secret put` or the dashboard), Cloudflare may keep using isolates
-  that are already running, so a value created at module scope keeps the previous secret
+- when only secrets or variables change (`cf workers secrets update` or the dashboard), Cloudflare may keep using
+  isolates that are already running, so a value created at module scope keeps the previous secret
 - the `env` of each request has the new values: `workers/app.ts` parses it for each request, and the toast middleware
   creates its cookie storage for each request
 
-Set secrets before the first deploy and whenever a value changes. Use a different value for each environment.
-
-For example to create `TOAST_COOKIE_SECRET`, change your working directory to `apps/web` and run:
+Use a different value for each environment. `cf` cannot set a secret on a worker that does not exist yet: pass the
+secrets of the first deploy of each worker in a file (`.env` or JSON format) kept outside the repository, e.g. from
+`apps/web`:
 
 ```sh
-openssl rand -base64 32 | pnpm wrangler secret put TOAST_COOKIE_SECRET --env=""      # production
-openssl rand -base64 32 | pnpm wrangler secret put TOAST_COOKIE_SECRET --env=preview # preview
+printf 'TOAST_COOKIE_SECRET=%s\n' "$(openssl rand -base64 32)" > ~/secrets.production.env
+pnpm run deploy --secrets-file ~/secrets.production.env  # deploy:preview for the preview worker
+rm ~/secrets.production.env
 ```
 
-If a worker does not exist yet (e.g. it has never been deployed) wrangler creates a draft worker that reserves the name to hold the secret.
+To change a secret of a deployed worker (this deploys a new version), from `apps/web`:
+
+```sh
+openssl rand -base64 32 | pnpm exec cf workers secrets update TOAST_COOKIE_SECRET --worker <worker_name> --type secret_text
+```
+
+Use `<worker_name>-preview` for the preview worker.
 
 ## Development
 
