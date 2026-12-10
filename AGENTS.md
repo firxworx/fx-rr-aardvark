@@ -40,7 +40,9 @@ All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared compo
 - `pnpm typecheck`
 - `pnpm test` — vitest
 
-Deploys via wrangler; app has `wrangler.jsonc`.
+Deploys with the `cf` CLI; the app's Worker config is `apps/web/cloudflare.config.ts` (committed). Wrangler is not
+used: never add it or a Wrangler config file, and translate Wrangler commands in Cloudflare docs to `cf` (refer to
+https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
 
 ## Styling
 
@@ -75,7 +77,7 @@ Deploys via wrangler; app has `wrangler.jsonc`.
 
 - React Router v8 framework mode with SSR. Prefer loaders/actions over client-side fetching.
 - Environment awareness: do not rely on `import.meta.env.PROD` or `NODE_ENV` to distinguish Cloudflare environments
-  - use explicit `ENVIRONMENT` var from the Worker env (set per environment in `wrangler.jsonc`).
+  - use explicit `ENVIRONMENT` var from the Worker env (set per mode in `cloudflare.config.ts`).
 - Any Cloudflare bindings (D1, R2, Queues, KV, etc) should come from context; never import them globally.
 - Environment variables: read validated values with `context.get(envContext)` (set in `workers/app.ts`).
   - Never import `env` from `cloudflare:workers` in app code.
@@ -94,7 +96,8 @@ Deploys via wrangler; app has `wrangler.jsonc`.
   - Never log personal data, secrets, cookies, or query strings.
   - Use `error` level only for failures that need attention.
   - Read `docs/logging.md` before changing logging or observability settings.
-- Only names listed under `vars` or `secrets.required` in `wrangler.jsonc` are loaded from `.dev.vars`.
+- Vars and bindings are declared in `cloudflare.config.ts` per mode; `.dev.vars` only sets the values of secrets
+  declared with `bindings.secret()`.
 - Unit tests live in `apps/web/test/`: `*.test.ts` runs in Node.js and `*.test.tsx` in jsdom.
   - Modules that import `cloudflare:workers` cannot be tested there: keep logic in plain functions.
 - Never create `apps/web/public/assets`: `/assets/` is reserved for hashed build output and cached as immutable. Use

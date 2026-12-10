@@ -33,8 +33,8 @@ Workers Logs has fewer levels: `trace` is logged as `debug`, `warning` as `warn`
 
 Do not log expected outcomes as errors, such as invalid input or a page that does not exist: bots cause many of them.
 
-`LOG_LEVEL` sets the lowest level to log. Set it for each environment in `vars` of `wrangler.jsonc` and override it for
-development in `.dev.vars`.
+`LOG_LEVEL` sets the lowest level to log. Set it for each mode in `cloudflare.config.ts` (`debug` for development,
+`info` otherwise).
 
 `LOG_LEVEL` is read when the worker starts: if changed via dashboard or API (without a deploy), any isolates that are already running may keep the previous level for a while.
 
@@ -81,7 +81,7 @@ The console sink is synchronous so there is nothing to flush. Before adding a si
 
 ## Cloudflare
 
-Settings are in `observability` of `wrangler.jsonc`.
+Settings are in `worker.observability` of `cloudflare.config.ts`.
 
 - **[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)** stores logs for up to
   seven days and can be searched in the dashboard. `head_sampling_rate` is `1`: every request is logged. A lower rate

@@ -16,7 +16,7 @@ Edit `apps/web/app/seo.ts` (`SEO_CONFIG`):
 - `locale` (`og:locale`) and `twitterSite` (X handle) are optional: their tags are omitted when not set
 - `jsonLd`: schema.org nodes of every page (a `WebSite` node by default)
 
-Set `SITE_URL` for each environment in `wrangler.jsonc`. Canonical, `og:url`, and `og:image` URLs use it, never the host
+Set `SITE_URL` for each mode in `cloudflare.config.ts`. Canonical, `og:url`, and `og:image` URLs use it, never the host
 of the request.
 
 A page whose routes set nothing gets the defaults: default title, description, and image, and a canonical URL of its own

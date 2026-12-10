@@ -9,7 +9,7 @@ const isCI = Boolean(process.env.CI)
  * Smoke tests run against the production build in the Workers runtime (`vite preview`) vs. the dev server
  * because the CSP, response headers, caching, and cookies differ between them.
  *
- * Requires `wrangler.jsonc` and `.dev.vars` (refer to docs/setup.md) and a browser:
+ * Requires `.dev.vars` (refer to docs/setup.md) and a browser:
  * `pnpm --filter web exec playwright install chromium`.
  *
  * @see https://playwright.dev/docs/test-configuration

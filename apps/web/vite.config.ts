@@ -7,7 +7,9 @@ import { defineConfig, type UserConfig } from 'vite'
 /**
  * Vite configuration for react-router on Cloudflare Workers.
  *
- * Local wrangler state is persisted to workspace root to support shared resources
+ * The Cloudflare plugin reads the Worker configuration from `cloudflare.config.ts`.
+ *
+ * Local state is persisted to workspace root to support shared resources
  * such as D1 databases across multiple apps in the workspace.
  *
  * LightningCSS is used vs. default postcss because it handles css in comments better
@@ -25,8 +27,7 @@ export default defineConfig(
     },
     plugins: [
       cloudflare({
-        viteEnvironment: { name: 'ssr' },
-        persistState: { path: '../../.wrangler/state' },
+        persistState: { path: '../../.cloudflare/state' },
       }),
       FontaineTransform.vite({
         fallbacks: {

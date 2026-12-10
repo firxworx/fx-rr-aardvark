@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  WRANGLER_SEND_METRICS: "false"
+  DO_NOT_TRACK: "1"
 
 jobs:
   verify:
@@ -35,12 +35,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # before setup because it edits package.json and README.md
+      # before setup because it edits package.json, README.md, and apps/web/cloudflare.config.ts
       - run: pnpm check
 
       - run: pnpm syncpack lint
 
-      # creates .dev.vars with a generated secret, and wrangler.jsonc if it is not committed
+      # creates .dev.vars with a generated secret
       - run: pnpm setup:workspace --yes --name=ci
 
       - run: pnpm typecheck

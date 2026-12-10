@@ -11,7 +11,7 @@
       "!**/dist/**/*",
       "!**/build/**/*",
       "!**/.react-router/**/*",
-      "!**/worker-configuration.d.ts",
+      "!**/.cloudflare/**/*",
       "!**/pnpm-lock.yaml",
       "!**/apps/**/fonts.css",
       "!**/apps/**/public/**/*.svg",

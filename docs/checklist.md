@@ -7,25 +7,25 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 ## Project Identity
 
 - [ ] Run the setup script, or the `cx-workspace-setup` skill, or complete the manual steps in [setup.md](./setup.md)
-- [ ] Commit `apps/web/wrangler.jsonc` (remove it from `.gitignore`; setup can do it)
+- [ ] Review and commit `apps/web/cloudflare.config.ts` (setup sets the worker name and site URLs)
 - [ ] Set the app name in `apps/web/app/constants.ts` and the default title, description, and share image in
   `apps/web/app/seo.ts` (refer to [seo.md](./seo.md))
 - [ ] Replace favicons, touch icon, and `public/images/og-default.png`
   - The custom agent skill `cx-og-image` can generate an OG image based on the `template.html` included with the skill.
 - [ ] Remove demo content: home page, example route, GitHub link
 - [ ] Review locale (`DEFAULT_LOCALE`)
-- [ ] Review `compatibility_date` in `wrangler.jsonc`; it cannot be later than the installed `wrangler` supports
+- [ ] Review `compatibilityDate` in `cloudflare.config.ts`; it cannot be later than the installed runtime (`workerd`) supports
 - [ ] Choose a license: update `LICENSE` and `package.json` (or set `UNLICENSED`). The starter is MIT.
 - [ ] Rewrite the README; add `SECURITY.md` and `CODEOWNERS` as appropriate
 
 ## Domain and DNS
 
-- [ ] Configure the custom domain in `wrangler.jsonc` and set `SITE_URL` to match
+- [ ] Configure the custom domain (`worker.domains` in `cloudflare.config.ts`) and set `SITE_URL` to match
 - [ ] Choose a canonical host and redirect the other (`www` or apex)
 - [ ] Enable "Always Use HTTPS" for the zone: **SSL/TLS > Edge Certificates** in the Cloudflare dashboard
-  - it is a zone setting so it cannot be set in `wrangler.jsonc`, and it applies to every host in the zone
-  - it does not apply to `workers.dev`: browsers always use https for `.dev` domains
-- [ ] Set `workers_dev` and `preview_urls` to `false` in production: otherwise the app has public URLs that bypass the WAF
+  - zone settings cannot be set in `cloudflare.config.ts`; this setting applies to every host in the zone
+  - does not apply to `workers.dev`: browsers always use https for `.dev` domains
+- [ ] Set `workersDev` and `previewUrls` to `false` in production: otherwise the app has public URLs that bypass WAF
   and rate limiting rules of the zone and duplicate its content
 - [ ] **Review HSTS `includeSubDomains` before using an apex domain**: browsers will require https for every subdomain
   for a year. Update both `packages/core/src/security-headers.ts` and `apps/web/public/_headers`
@@ -100,7 +100,7 @@ Refer to [logging.md](./logging.md).
   - `reportClientError()` in `app/lib/report-client-error.ts`
   - refer to https://reactrouter.com/how-to/instrumentation
 - [ ] Alert on error rate, latency, and CPU limits
-- [ ] Set usage and billing notifications for the Cloudflare account; consider CPU `limits` in `wrangler.jsonc`
+- [ ] Set usage and billing notifications for the Cloudflare account; consider CPU `limits` in `cloudflare.config.ts`
 
 Health checks and external monitoring:
 
@@ -118,8 +118,10 @@ Health checks and external monitoring:
 - [ ] Review `pnpm audit` results for build tools, which run in CI and on developer machines.
 - [ ] Enable secret scanning with push protection
 - [ ] If CI deploys: use an API token scoped to what it needs (least privilege), stored as an environment secret
-- [ ] Plan gradual rollout (`deploy:version` and `deploy:promote`)
-- [ ] **Rehearse a rollback** (`wrangler rollback`), including migrations
+- [ ] Plan gradual rollout: `deploy:version` uploads a version, then `cf workers deployments create` splits traffic
+  (`--strategy percentage --versions '[{"version_id":"<id>","percentage":10},...]'`)
+- [ ] **Rehearse a rollback** (`cf workers deployments create` with the previous version at 100%; find it with
+  `cf workers deployments list`), including migrations
 - [ ] Check a tab that was open before a deploy: it may request assets of the previous version
 
 ## Quality

@@ -71,7 +71,7 @@ From workspace root:
 
 ```bash
 pnpm dev              # dev server
-pnpm typegen          # generate types (wrangler types)
+pnpm typegen          # generate types (cf workers types, react-router typegen)
 pnpm typecheck        # typecheck (tsc)
 pnpm test             # run tests (vitest)
 pnpm test:e2e         # run smoke tests against a production build (playwright)
