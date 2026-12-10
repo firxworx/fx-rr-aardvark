@@ -18,13 +18,11 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
-    "@workspace/core": "workspace:*",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "lucide-react": "catalog:",
     "tailwindcss": "catalog:",
-    "tw-animate-css": "catalog:",
-    "zod": "catalog:"
+    "tw-animate-css": "catalog:"
   },
   "peerDependencies": {
     "react-router": "catalog:"
@@ -35,7 +33,6 @@
     }
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@workspace/tsconfig": "workspace:*",
