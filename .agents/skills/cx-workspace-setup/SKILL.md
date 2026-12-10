@@ -72,7 +72,7 @@ set, and edits what the script does not cover.
    - pass the secrets of each environment with the first deploy (`--secrets-file`): refer to "Secrets" in
      `docs/setup.md` (the user runs it)
    - the rest of "Project Identity" in `docs/checklist.md`: favicons, demo content (home page, example route,
-     `GITHUB_REPO_URL` in `apps/web/app/routes/_index/components/sections.tsx`), license, a README for the project,
+     `GITHUB_REPO_URL` in `apps/web/app/routes/(site)/index/components/sections.tsx`), license, a README for the project,
      `compatibilityDate`
    - "Domain and DNS" in `docs/checklist.md` for a custom domain
 

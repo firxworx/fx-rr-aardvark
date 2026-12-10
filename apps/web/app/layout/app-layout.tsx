@@ -55,7 +55,7 @@ function SkipLink(): React.JSX.Element {
 }
 
 /**
- * Root layout for the application intended to render as a child of document body (see `root.tsx`).
+ * Site layout for the application rendered under `routes/(site)/_layout.tsx`.
  * Implements recommendation from Base UI docs to use a root div element with `isolation:isolate`.
  */
 export function AppLayout({ className, children, ...restProps }: AppLayoutProps): React.JSX.Element {

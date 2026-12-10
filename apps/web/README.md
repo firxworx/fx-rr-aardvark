@@ -14,7 +14,7 @@ React Router Framework Mode (SSR) application on Cloudflare Workers with Tailwin
 - `app/entry.client.tsx` - client entrypoint with error hooks (attach an error tracker in `app/lib/report-client-error.ts`)
 - `app/middleware` - middleware registered in `app/root.tsx` (cross-origin request protection, trailing slash
   redirects, server-initiated toasts)
-- `app/routes.ts` - route manifest (file-based routing with `@react-router/fs-routes`)
+- `app/routes.ts` - explicit route configuration (refer to `docs/routing.md`)
 - `app/root.tsx` - application root with Base UI providers, toast implementation, CSP
 
 ## Config
@@ -46,6 +46,8 @@ pnpm test:e2e
 Update the tests when you replace the demo routes.
 
 ## Routing
+
+Routes are configured explicitly in `app/routes.ts` following the naming and layout conventions in [docs/routing.md](../../docs/routing.md).
 
 `/health` reports the environment and the deployed version (`CF_VERSION_METADATA` binding in `cloudflare.config.ts`)
 for uptime monitoring.

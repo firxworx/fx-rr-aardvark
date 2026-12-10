@@ -8,7 +8,7 @@ import { defineConfig } from 'vitest/config'
  * - `test/**\/*.test.ts` runs in Node.js
  * - `test/**\/*.test.tsx` runs in jsdom with React Testing Library (refer to `test/_setup.ts`)
  *
- * Tests live in `test/` vs. next to the code because every module in `app/routes/` is a route.
+ * Tests live in `test/` vs. next to the code (matching the workspace convention).
  *
  * @see https://vitest.dev/guide/projects
  */

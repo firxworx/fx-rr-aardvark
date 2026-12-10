@@ -1,4 +1,4 @@
-import type { Route } from './+types/sitemap[.]xml'
+import type { Route } from './+types/sitemap.xml'
 
 import { getCanonicalUrl } from '@workspace/seo'
 import { SITEMAP_INCLUDE_PATHS } from '@/constants'
@@ -8,7 +8,7 @@ import { envContext } from '@/context.server'
 const CACHE_CONTROL = 'public, max-age=3600'
 
 /**
- * Resource route for `/sitemap.xml` (wired declaratively in `routes.ts`, outside the root layout).
+ * Resource route for `/sitemap.xml` (wired declaratively in `routes.ts`, outside the site layout).
  */
 export function loader({ context }: Route.LoaderArgs): Response {
   const { SITE_URL } = context.get(envContext)
