@@ -23,7 +23,6 @@ catalog:
   # framework
   react-router: "^8.5.3"
   "@react-router/dev": "^8.5.3"
-  "@react-router/fs-routes": "^8.5.3"
   isbot: "^5.2.5"
   nuqs: "^2.10.3"
 

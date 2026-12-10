@@ -38,7 +38,6 @@
     "@cloudflare/vite-plugin": "catalog:",
     "@playwright/test": "catalog:",
     "@react-router/dev": "catalog:",
-    "@react-router/fs-routes": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
