@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { data, Links, Meta, Outlet, Scripts, ScrollRestoration, useLoaderData } from 'react-router'
+import { data, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from 'react-router'
 import { CSPProvider, DirectionProvider } from '@base-ui/react'
 import { Tooltip } from '@base-ui/react/tooltip'
 import interLatinUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
@@ -11,7 +11,7 @@ import type { Route } from './+types/root'
 import { DEFAULT_THEME_MODE } from '@workspace/core/theme'
 import { DocumentSeo, ErrorSeo } from '@workspace/seo'
 import { AnchoredToastProvider, ToastProvider, toastManager } from '@workspace/ui/components/toast'
-import { DEFAULT_LOCALE } from '@/constants'
+import { DEFAULT_DIRECTION, DEFAULT_LOCALE } from '@/constants'
 import { envContext } from '@/context.server'
 import { GeneralErrorBoundary, getErrorInfo } from '@/layout/error-boundary'
 import { CSP_NONCE_META_PROPERTY, useNonceContext } from '@/lib/nonce.context'
@@ -29,6 +29,12 @@ import stylesheet from '@/styles/app.css?url'
  * Vite development build flag (not to be confused with Cloudflare `ENVIRONMENT`).
  */
 const IS_DEV_BUILD = import.meta.env.DEV
+
+// zod config jitless must run before zod loads on the client to avoid CSP unsafe-eval errors
+const ZOD_GLOBAL_CONFIG_KEY = '__zod_globalConfig'
+const ZOD_CONFIG: $ZodConfig = {
+  jitless: true,
+}
 
 /**
  * Global middleware applied to all routes; `crossOriginMiddleware` (CSRF protection) must be first.
@@ -63,17 +69,26 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   })
 }
 
+/**
+ * Root document shell rendered for both `App` and `ErrorBoundary`.
+ *
+ * Base UI `<CSPProvider disableStyleElements>` disables injecting `<style>` elements
+ * because global styles eliminate the need by including `base-ui-disable-scrollbar`.
+ *
+ * @see https://base-ui.com/react/utils/csp-provider
+ */
 export function Layout({ children }: { children: React.ReactNode }): React.JSX.Element {
-  const data = useLoaderData<typeof loader | undefined>()
+  const data = useRouteLoaderData<typeof loader>('root')
   const nonce = useNonceContext()
 
   const currentTheme = data?.theme ?? DEFAULT_THEME_MODE
 
-  const locale = new Intl.Locale(DEFAULT_LOCALE)
-  const { direction } = locale.getTextInfo()
-
   return (
-    <html lang={DEFAULT_LOCALE} dir={direction} className={currentTheme === 'system' ? undefined : currentTheme}>
+    <html
+      lang={DEFAULT_LOCALE}
+      dir={DEFAULT_DIRECTION}
+      className={currentTheme === 'system' ? undefined : currentTheme}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -81,17 +96,25 @@ export function Layout({ children }: { children: React.ReactNode }): React.JSX.E
         {/* route `meta` exports: not for SEO tags, which `DocumentSeo` renders (refer to docs/seo.md) */}
         <Meta />
         <Links nonce={nonce} />
+        <script
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html: `globalThis.${ZOD_GLOBAL_CONFIG_KEY} = Object.assign(globalThis.${ZOD_GLOBAL_CONFIG_KEY} ?? {}, ${JSON.stringify(ZOD_CONFIG)});`,
+          }}
+        />
       </head>
       <body>
-        <DirectionProvider direction={direction}>
-          <ToastProvider>
-            <AnchoredToastProvider>
-              <Tooltip.Provider delay={300} closeDelay={100}>
-                {children}
-              </Tooltip.Provider>
-            </AnchoredToastProvider>
-          </ToastProvider>
-        </DirectionProvider>
+        <CSPProvider disableStyleElements>
+          <DirectionProvider direction={DEFAULT_DIRECTION}>
+            <ToastProvider>
+              <AnchoredToastProvider>
+                <Tooltip.Provider delay={300} closeDelay={100}>
+                  {children}
+                </Tooltip.Provider>
+              </AnchoredToastProvider>
+            </ToastProvider>
+          </DirectionProvider>
+        </CSPProvider>
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
       </body>
@@ -99,21 +122,8 @@ export function Layout({ children }: { children: React.ReactNode }): React.JSX.E
   )
 }
 
-/**
- * Base UI CSPProvider props disable injecting <style> elements
- * because global styles eliminate the need by including `base-ui-disable-scrollbar`.
- *
- * @see https://base-ui.com/react/utils/csp-provider
- */
 export default function App({ loaderData }: Route.ComponentProps): React.JSX.Element {
   const { toast, siteUrl } = loaderData
-  const nonce = useNonceContext()
-
-  // zod config jitless must run before zod loads on the client to avoid CSP unsafe-eval errors
-  const ZOD_GLOBAL_CONFIG_KEY = '__zod_globalConfig'
-  const ZOD_CONFIG: $ZodConfig = {
-    jitless: true,
-  }
 
   // render server-initiated toasts obtained from root loader data
   // deferred because on a full page load this effect runs before the parent `ToastProvider` subscribes to `toastManager`
@@ -142,17 +152,9 @@ export default function App({ loaderData }: Route.ComponentProps): React.JSX.Ele
     <>
       {/* title, meta, and link tags from the `seo` values of routes (refer to docs/seo.md) */}
       <DocumentSeo config={SEO_CONFIG} siteUrl={siteUrl} strict={IS_DEV_BUILD} />
-      <script
-        nonce={nonce}
-        dangerouslySetInnerHTML={{
-          __html: `globalThis.${ZOD_GLOBAL_CONFIG_KEY} = Object.assign(globalThis.${ZOD_GLOBAL_CONFIG_KEY} ?? {}, ${JSON.stringify(ZOD_CONFIG)});`,
-        }}
-      />
-      <CSPProvider disableStyleElements>
-        <NuqsAdapter>
-          <Outlet />
-        </NuqsAdapter>
-      </CSPProvider>
+      <NuqsAdapter>
+        <Outlet />
+      </NuqsAdapter>
     </>
   )
 }

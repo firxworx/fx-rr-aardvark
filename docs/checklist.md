@@ -13,7 +13,7 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 - [ ] Replace favicons, touch icon, and `public/images/og-default.png`
   - The custom agent skill `cx-og-image` can generate an OG image based on the `template.html` included with the skill.
 - [ ] Remove demo content: home page, example route, GitHub link
-- [ ] Review locale (`DEFAULT_LOCALE`)
+- [ ] Review locale and text direction (`DEFAULT_LOCALE`, `DEFAULT_DIRECTION`)
 - [ ] Review `compatibilityDate` in `cloudflare.config.ts`; it cannot be later than the installed runtime (`workerd`) supports
 - [ ] Choose a license: update `LICENSE` and `package.json` (or set `UNLICENSED`). The starter is MIT.
 - [ ] Rewrite the README; add `SECURITY.md` and `CODEOWNERS` as appropriate
