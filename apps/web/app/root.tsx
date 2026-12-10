@@ -13,9 +13,7 @@ import { DocumentSeo, ErrorSeo } from '@workspace/seo'
 import { AnchoredToastProvider, ToastProvider, toastManager } from '@workspace/ui/components/toast'
 import { DEFAULT_LOCALE } from '@/constants'
 import { envContext } from '@/context.server'
-import { AppLayout } from '@/layout/app-layout'
 import { GeneralErrorBoundary, getErrorInfo } from '@/layout/error-boundary'
-import { RouteTransition } from '@/layout/route-transition'
 import { CSP_NONCE_META_PROPERTY, useNonceContext } from '@/lib/nonce.context'
 import { getTheme } from '@/lib/theme.server'
 import { crossOriginMiddleware } from '@/middleware/cross-origin.middleware.server'
@@ -152,11 +150,7 @@ export default function App({ loaderData }: Route.ComponentProps): React.JSX.Ele
       />
       <CSPProvider disableStyleElements>
         <NuqsAdapter>
-          <AppLayout>
-            <RouteTransition>
-              <Outlet />
-            </RouteTransition>
-          </AppLayout>
+          <Outlet />
         </NuqsAdapter>
       </CSPProvider>
     </>

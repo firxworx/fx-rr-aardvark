@@ -1,4 +1,4 @@
-import type { Route } from './+types/robots[.]txt'
+import type { Route } from './+types/robots.txt'
 
 import { envContext } from '@/context.server'
 
@@ -8,7 +8,7 @@ const IS_PROD_BUILD = import.meta.env.PROD
 const CACHE_CONTROL = 'public, max-age=3600'
 
 /**
- * Resource route for `/robots.txt` (wired declaratively in `routes.ts`, outside the root layout).
+ * Resource route for `/robots.txt` (wired declaratively in `routes.ts`, outside the site layout).
  * Non-production builds/environments disallow everything to stay out of search indexes.
  */
 export function loader({ context }: Route.LoaderArgs): Response {

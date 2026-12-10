@@ -1,4 +1,4 @@
-import type { Route } from './+types/route'
+import type { Route } from './+types/example'
 
 import type { SeoHandle } from '@workspace/seo'
 import { envContext } from '@/context.server'
