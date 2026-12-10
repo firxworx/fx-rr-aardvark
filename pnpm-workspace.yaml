@@ -5,17 +5,11 @@ packages:
   - "!**/docs/**"
   - "!**/scripts/**"
 
-allowBuilds:
-  esbuild: true
-  lefthook: true
-  sharp: true
-  workerd: true
-
-onlyBuiltDependencies:
-  - esbuild
-  - lefthook
-  - sharp
-  - workerd
+# what each dependency may do: run build scripts (`build`) and link agent skills (`skills`)
+# https://pnpm.io/settings/build#permissions
+permissions:
+  workerd:
+    build: true
 
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
