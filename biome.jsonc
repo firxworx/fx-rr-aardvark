@@ -143,7 +143,7 @@
             "paths": {
               "cn": {
                 "importNames": ["cn", "twMerge"],
-                "message": "Import `cn` from '@workspace/ui/lib/style' because it is configured with custom theme tokens."
+                "message": "Import `cn` from '@workspace/ui/cn' because it is configured with custom theme tokens."
               }
             },
             "patterns": [
@@ -252,7 +252,7 @@
                 "paths": {
                   "cn": {
                     "importNames": ["cn", "twMerge"],
-                    "message": "Import `cn` from '@workspace/ui/lib/style' because it is configured with custom theme tokens."
+                    "message": "Import `cn` from '@workspace/ui/cn' because it is configured with custom theme tokens."
                   }
                 },
                 "patterns": [

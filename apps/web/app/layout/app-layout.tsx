@@ -1,7 +1,7 @@
 import { href, NavLink } from 'react-router'
 import { clsx } from 'cn'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 import { APP_NAME, MAIN_ELEMENT_ID, NAV_LINKS } from '@/constants'
 import { ThemeSelector } from '@/layout/theme-selector'
 

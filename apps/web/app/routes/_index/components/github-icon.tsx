@@ -1,6 +1,6 @@
 import type * as React from 'react'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 
 interface GitHubIconProps extends Omit<React.ComponentProps<'svg'>, 'children'> {
   /** Accessible name; omit when text beside the icon names it (hidden from assistive technology). */

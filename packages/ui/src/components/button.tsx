@@ -26,8 +26,8 @@ import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
 import type { VariantProps } from 'class-variance-authority'
 
+import { cn } from '@workspace/ui/cn'
 import { Spinner } from '@workspace/ui/components/spinner'
-import { cn } from '@workspace/ui/lib/style'
 import { buttonVariants } from '@workspace/ui/variants/button.variants'
 
 /** @public */

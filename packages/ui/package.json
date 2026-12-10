@@ -6,10 +6,10 @@
   "sideEffects": false,
   "exports": {
     "./globals.css": "./src/styles/globals.css",
+    "./cn": "./src/cn.ts",
     "./constants": "./src/constants.ts",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
-    "./lib/*": "./src/lib/*.ts",
     "./variants/*": "./src/variants/*.ts"
   },
   "scripts": {

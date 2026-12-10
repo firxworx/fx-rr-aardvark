@@ -2,8 +2,8 @@ import { Form } from 'react-router'
 import { clsx } from 'cn'
 
 import { APP_ACTIONS_THEME_PATHNAME, THEME_INPUT_NAME, THEME_MODES, type ThemeMode } from '@workspace/core/theme'
+import { cn } from '@workspace/ui/cn'
 import { Button } from '@workspace/ui/components/button'
-import { cn } from '@workspace/ui/lib/style'
 import { useTheme } from '@/hooks/use-theme'
 
 interface ThemeSelectorProps {
@@ -30,7 +30,7 @@ const themeToggleGroupClassName = clsx(
 )
 
 /**
- * Toggle-item styles for each theme option, following the shadcn/ui + coss-ui toggle group
+ * Toggle-item styles for each theme option, following the coss-ui toggle group
  * convention of a subtle hover surface when off and an accent surface when toggled on.
  *
  * `not-aria-pressed:` and `aria-pressed:` are attribute-qualified so they outrank the

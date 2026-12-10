@@ -11,7 +11,7 @@ import type React from 'react'
 import { Toast } from '@base-ui/react/toast'
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, LoaderCircleIcon, TriangleAlertIcon } from 'lucide-react'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 import { buttonVariants } from '@workspace/ui/variants/button.variants'
 
 const TOAST_ICONS = {

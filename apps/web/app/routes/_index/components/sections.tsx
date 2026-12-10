@@ -2,7 +2,7 @@ import * as React from 'react'
 import { Link } from 'react-router'
 import type { LucideIcon } from 'lucide-react'
 
-import { cn } from '@workspace/ui/lib/style'
+import { cn } from '@workspace/ui/cn'
 import { LayoutContainer } from '@/layout/app-layout'
 import { GitHubIcon } from './github-icon'
 import { Mascot } from './mascot'
