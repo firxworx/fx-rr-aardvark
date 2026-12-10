@@ -9,16 +9,16 @@ import type { $ZodConfig } from 'zod/v4/core'
 import type { Route } from './+types/root'
 
 import { DEFAULT_THEME_MODE } from '@workspace/core/theme'
+import { CSP_NONCE_META_PROPERTY, useNonceContext } from '@workspace/rr/nonce'
+import { crossOriginMiddleware } from '@workspace/rr/security/server'
+import { trailingSlashMiddleware } from '@workspace/rr/trailing-slash/server'
 import { DocumentSeo, ErrorSeo } from '@workspace/seo'
 import { AnchoredToastProvider, ToastProvider, toastManager } from '@workspace/ui/components/toast'
 import { DEFAULT_DIRECTION, DEFAULT_LOCALE } from '@/constants'
 import { envContext } from '@/context.server'
 import { GeneralErrorBoundary, getErrorInfo } from '@/layout/error-boundary'
-import { CSP_NONCE_META_PROPERTY, useNonceContext } from '@/lib/nonce.context'
 import { getTheme } from '@/lib/theme.server'
-import { crossOriginMiddleware } from '@/middleware/cross-origin.middleware.server'
 import { getToast, toastMiddleware } from '@/middleware/toast.middleware.server'
-import { trailingSlashMiddleware } from '@/middleware/trailing-slash.middleware.server'
 import { SEO_CONFIG } from '@/seo'
 
 // inter @font-face css is bundled into the root route css (rendered by <Links />); see preload in links()
@@ -41,7 +41,13 @@ const ZOD_CONFIG: $ZodConfig = {
  *
  * @see https://github.com/code-forge-io/remix-toast (README for middleware mode; the basis for this implementation)
  */
-export const middleware = [crossOriginMiddleware(), trailingSlashMiddleware(), toastMiddleware()]
+export const middleware = [
+  crossOriginMiddleware(),
+  trailingSlashMiddleware({
+    permanent: ({ context }) => context.get(envContext).ENVIRONMENT === 'production',
+  }),
+  toastMiddleware(),
+]
 
 /**
  * Refer to `entry.server.tsx` and `workers/app.ts` for security headers; the CSP is defined in `@workspace/security/csp`.
