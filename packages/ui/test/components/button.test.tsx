@@ -21,7 +21,7 @@ describe('Button', () => {
     expect(button).toBeEnabled()
   })
 
-  it('lets props override data-slot (shadcn/ui components set their own)', () => {
+  it('lets props override data-slot (composed components set their own)', () => {
     render(<Button data-slot="carousel-next">Next</Button>)
 
     expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('data-slot', 'carousel-next')

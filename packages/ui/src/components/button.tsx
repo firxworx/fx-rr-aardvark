@@ -2,19 +2,18 @@
 
 /**
  * Customized `Button` and `ButtonProps` interface for use with other button-like components. Built on Base UI `Button`
- * with its full API, plus coss-ui's `loading` prop, so components and blocks from Base UI, coss-ui, and shadcn/ui can
- * use it as their `button` dependency without changes.
+ * with its full API, plus a `loading` prop modelled on coss-ui's.
  *
  * Customization vs. Base UI `Button`:
  * - `loading` (coss-ui): disables the button and renders a spinner over the hidden label; the button stays focusable
  *   (`focusableWhenDisabled`) so keyboard focus is not lost, as the Base UI docs advise for loading states.
  * - `showSpinner` escape hatch: when `false`, a loading button disables without entering the visual loading state
  *   (no `data-loading`, label remains visible).
- * - `render` with an element that is not a `<button>` (e.g. coss-ui's `render={<Link />}`) and no `nativeButton` prop
- *   renders it the coss-ui way: a link stays a link instead of getting `role="button"`, which the Base UI docs advise
+ * - `render` with an element that is not a `<button>` (e.g. `render={<Link />}`) and no `nativeButton` prop renders it
+ *   as coss-ui does: a link stays a link instead of getting `role="button"`, which the Base UI docs advise
  *   against. When disabled it gets `aria-disabled`, leaves the tab order, and ignores clicks. Set `nativeButton` to use
  *   Base UI `Button` semantics with such an element (e.g. `nativeButton={false}` with a `<div>`).
- * - `buttonVariants` is re-exported here because components from coss-ui and shadcn/ui import it from the button module.
+ * - `buttonVariants` is re-exported here: components ported from coss-ui and shadcn/ui import it from the button module.
  *
  * Use `ButtonLink` for links that look like buttons in app code.
  *
