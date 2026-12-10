@@ -57,7 +57,7 @@
 }
 
 @layer base {
-  /* root: everything outside a `<ViewTransition>` boundary; .route: `RouteTransition` (apps/web root) */
+  /* root: everything outside a `<ViewTransition>` boundary; .route: `RouteTransition` (apps/web site layout) */
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-group(.route),

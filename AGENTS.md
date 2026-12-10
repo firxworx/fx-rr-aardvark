@@ -60,7 +60,7 @@ https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
   - Any use of `dark:` should be flagged in your summary.
 - Always prefer Tailwind logical property utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) instead of physical
   ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`).
-- Navigation is animated by React `<ViewTransition>` (`RouteTransition` in `apps/web` root).
+- Navigation is animated by React `<ViewTransition>` (`RouteTransition` in `apps/web/app/routes/(site)/_layout.tsx`).
   - Never use the deprecated react-router `viewTransition` prop/option or call `document.startViewTransition()`.
   - Consider view transitions in any UI/UX work.
 
@@ -78,6 +78,9 @@ https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
 ## `apps/web`
 
 - React Router v8 framework mode with SSR. Prefer loaders/actions over client-side fetching.
+- Routing: explicit configuration in `app/routes.ts` (`@react-router/fs-routes` is not used):
+  - Read `docs/routing.md` before adding, renaming, or moving routes.
+  - Keep file paths under `app/routes/` in agreement with `app/routes.ts`.
 - Environment awareness: do not rely on `import.meta.env.PROD` or `NODE_ENV` to distinguish Cloudflare environments
   - use explicit `ENVIRONMENT` var from the Worker env (set per mode in `cloudflare.config.ts`).
 - Any Cloudflare bindings (D1, R2, Queues, KV, etc) should come from context; never import them globally.
