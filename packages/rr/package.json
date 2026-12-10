@@ -1,0 +1,43 @@
+{
+  "name": "@workspace/rr",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "sideEffects": false,
+  "exports": {
+    "./nonce": "./src/nonce.tsx",
+    "./nonce/server": "./src/nonce.server.ts",
+    "./request-logging/server": "./src/request-logging.server.ts",
+    "./route-transition": "./src/route-transition.tsx",
+    "./security/server": "./src/security.server.ts",
+    "./theme": "./src/theme.ts",
+    "./theme/server": "./src/theme.server.ts",
+    "./toast": "./src/toast.ts",
+    "./toast/server": "./src/toast.server.ts",
+    "./trailing-slash/server": "./src/trailing-slash.server.ts"
+  },
+  "scripts": {
+    "test": "vitest",
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@workspace/logger": "workspace:*",
+    "@workspace/security": "workspace:*",
+    "@workspace/seo": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "zod": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-router": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@workspace/tsconfig": "workspace:*",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router": "catalog:",
+    "typescript": "catalog:"
+  }
+}

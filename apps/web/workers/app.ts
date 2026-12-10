@@ -2,9 +2,10 @@ import { env as cloudflareEnv } from 'cloudflare:workers'
 import { createRequestHandler, RouterContextProvider } from 'react-router'
 
 import { configureLogging } from '@workspace/logger/configure'
+import { nonceContext } from '@workspace/rr/nonce/server'
 import { createCspNonce } from '@workspace/security/csp'
 import { applySecurityHeaders } from '@workspace/security/security-headers'
-import { cloudflareContext, envContext, nonceContext } from '@/context.server'
+import { cloudflareContext, envContext } from '@/context.server'
 import { parseEnv } from '@/env.server'
 
 /**

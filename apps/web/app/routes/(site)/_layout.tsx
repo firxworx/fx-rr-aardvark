@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router'
 
+import { RouteTransition } from '@workspace/rr/route-transition'
 import { AppLayout } from '@/layout/app-layout'
-import { RouteTransition } from '@/layout/route-transition'
 
 /**
  * Pathless site layout wrapping public pages with `<AppLayout>` and `<RouteTransition>`.

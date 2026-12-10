@@ -49,8 +49,8 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 - [ ] Update the CSP for each third party (analytics, fonts, images, embeds, payments); avoid `unsafe-inline`
 - [ ] Add CSP violation reporting (`report-to`)
 - [ ] Review `Cross-Origin-Opener-Policy` and `Permissions-Policy` if using OAuth popups, payments, camera, or location
-- [ ] Exempt endpoints that accept a cross-site POST from a browser (SAML, OAuth `form_post`) in
-  `cross-origin.middleware.server.ts`
+- [ ] Exempt endpoints that accept a cross-site POST from a browser (SAML, OAuth `form_post`) via the `exempt` option of
+  `crossOriginMiddleware()` (`@workspace/rr/security/server`) in `app/root.tsx`
 - [ ] Verify signatures of webhooks (the cross-origin check does not apply to server to server requests)
 - [ ] Validate all input at the boundary with zod; limit body and upload sizes
 - [ ] Validate redirect targets that come from user input (`@workspace/security/request-origin`)

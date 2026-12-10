@@ -1,7 +1,8 @@
 # @workspace/core
 
-Shared utilities, constants, zod schemas, and types for the workspace. Runtime agnostic: code must work in
-browsers and Cloudflare Workers (with `nodejs_compat`).
+Zero-dependency shared errors, guards, assertions, and utilities for the workspace.
+
+Runtime-agnostic: works in Cloudflare Workers, Node.js, and browsers. No dependencies on React or React Router.
 
 ## Exports
 
@@ -9,6 +10,5 @@ browsers and Cloudflare Workers (with `nodejs_compat`).
   (`getErrorMessage()`, `toError()`)
 - `@workspace/core/helpers`: type guards, invariant assertions, `ensure*` helpers for values and query results, and
   HTTP status helpers
-- `@workspace/core/theme`: theme mode schema and conventions shared by the server and client
 
 Refer to the `exports` entry in `package.json` and the source in `src/`.

@@ -16,7 +16,10 @@ App Features:
 - CSP (strict nonce-based policy via `@workspace/security/csp`) with nonce generation in worker entrypoint
 - security headers (HSTS, referrer/permissions policies, etc.) via `@workspace/security/security-headers` plus `public/_headers` for static assets
 - cache headers including immutable caching for hashed assets (`public/assets` is reserved for build output)
-- theme (light/dark/system) with route/action, hooks, and an example theme selector component
+- shared React Router middleware and primitives via `@workspace/rr` (CSRF origin guard, trailing-slash redirects,
+  server-initiated flash toasts, CSP nonce context, request logging, and `<RouteTransition>`)
+- theme (light/dark/system) via `@workspace/rr/theme` + `@workspace/rr/theme/server` with an example theme selector
+  component in `apps/web`
 
 Styling:
 

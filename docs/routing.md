@@ -80,7 +80,7 @@ Leading `_` is reserved for files with a special framework role (never for `fs-r
 ```ts
 import { index, layout, type RouteConfig, route } from '@react-router/dev/routes'
 
-import { APP_ACTIONS_THEME_PATHNAME } from '@workspace/core/theme'
+import { APP_ACTIONS_THEME_PATHNAME } from '@workspace/rr/theme'
 
 // React Router route paths are relative (no leading slash)
 const toRoutePath = (pathname: string): string => pathname.replace(/^\/+/, '')

@@ -95,8 +95,8 @@ be the cause of the error).
 
 ## Trailing Slashes
 
-`trailingSlashMiddleware` (`app/middleware`) redirects GET and HEAD requests for a URL with a trailing slash to the URL
-without it, e.g. `/example/?a=1` to `/example?a=1`:
+`trailingSlashMiddleware` (`@workspace/rr/trailing-slash/server`, registered in `app/root.tsx`) redirects GET and HEAD
+requests for a URL with a trailing slash to the URL without it, e.g. `/example/?a=1` to `/example?a=1`:
 
 - production: `308 Permanent Redirect`
 - other environments: `307 Temporary Redirect` (because browsers cache permanent redirects e.g. on `localhost`)
