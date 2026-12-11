@@ -15,7 +15,7 @@ App Features:
 - [nuqs](https://nuqs.dev/) for search/query params as state with strong typing and validation
 - CSP (strict nonce-based policy via `@workspace/security/csp`) with nonce generation in worker entrypoint
 - security headers (HSTS, referrer/permissions policies, etc.) via `@workspace/security/security-headers` plus `public/_headers` for static assets
-- cache headers including immutable caching for hashed assets (`/assets/` is reserved for build output: never create `public/assets`)
+- cache headers including immutable caching for hashed assets
 - shared React Router middleware and primitives via `@workspace/rr` (CSRF origin guard, trailing-slash redirects, server-initiated flash toasts, CSP nonce context, request logging, and `<RouteTransition>`)
 - theme (light/dark/system) via `@workspace/rr/theme` + `@workspace/rr/theme/server` with an example theme selector component in `apps/web`
 
@@ -23,6 +23,8 @@ Styling:
 
 - [base-ui](https://base-ui.com/) configuration with recommendations from docs (`CSPProvider`, root element, body classes, etc.)
 - tailwindcss v4 with semantic tokens, variants, and utilities for components built on Base UI, with [coss-ui](https://coss.com/ui) as the reference
+- token names from coss-ui and [shadcn/ui](https://ui.shadcn.com/) for familiarity, each defined once with `light-dark()` instead of separate `:root` (light) and `.dark` (dark) sets
+- no component registry or `shadcn` CLI: advances in LLMs have influenced the approach to abandon them
 
 Typography:
 
@@ -36,21 +38,13 @@ Light/Dark:
 - CSS `light-dark()` and `color-scheme` for automatic system theme detection and switching
 - custom Tailwind `dark` and `not-dark` variants to support `light-dark()` in Tailwind classes
 
-## Styling
-
-Components are built on [Base UI](https://base-ui.com/) with [coss-ui](https://coss.com/ui/docs) serving as reference for styling and component composition.
-
-Semantic token names are based on coss-ui and [shadcn/ui](https://ui.shadcn.com/) for familiarity. Palette definitions have been revised so each token is defined once with `light-dark()` instead of separate `:root` (light) and `.dark` (dark) sets.
-
-Advances in LLMs have influenced the approach to abandon specific component registries and the `shadcn` CLI.
-
 Refer to [docs/styling.md](./docs/styling.md) for key details on styling, tokens, and light/dark theme.
 
 ## Layout
 
 See `pnpm-workspace.yaml` for workspace configuration and pnpm catalog.
 
-See [AGENTS.md#layout](./AGENTS.md#layout) for details on the workspace layout and structure.
+See [AGENTS.md](./AGENTS.md#layout) for the workspace layout and structure, key conventions, and agent responsibilities.
 
 ## Setup
 
@@ -60,7 +54,6 @@ The setup guide covers important points about working with this workspace and cu
 
 - See [docs/setup.md](./docs/setup.md) for key points plus details of manual and scripted setup steps.
 - See [apps/web/README.md](./apps/web/README.md) for React Router application configuration and customization.
-- See [AGENTS.md](./AGENTS.md) for workspace layout, key conventions, and agent responsibilities.
 
 ## Commands
 
@@ -89,7 +82,7 @@ For convenience run `pnpm kill:port <port>` to kill a process running on a given
 From workspace root:
 
 ```bash
-pnpm deploy           # build and deploy production worker
+pnpm run deploy       # build and deploy production worker (`pnpm deploy` is a built-in pnpm command)
 pnpm deploy:preview   # build and deploy preview worker
 ```
 
