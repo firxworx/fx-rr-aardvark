@@ -2,7 +2,7 @@
 
 You can set up the workspace manually, with the included setup script, or with an agent skill.
 
-The app deploys with the [`cf` CLI](https://developers.cloudflare.com/cf/) (a dev dependency of `apps/web`; Wrangler is not used). Its configuration `apps/web/cloudflare.config.ts` is committed: the setup script sets the project values (worker name and site URLs) at the top of the file. They are public, so never put secrets or the account ID there.
+The app deploys with the [`cf` CLI](https://developers.cloudflare.com/cf/) (a dev dependency of `apps/web`; Wrangler is not used). See committed `apps/web/cloudflare.config.ts`. The setup script sets the project values (worker name and site URLs) at the top of the file. Never put secrets in the config file, plus it is not recommended to specify `accountId` there in public repos.
 
 ## Pre-Setup
 
@@ -23,7 +23,7 @@ pnpm --filter web exec cf auth login
 pnpm --filter web exec cf accounts list
 ```
 
-It's recommended to explicitly set the account ID in `apps/web/.env` even if your Cloudflare credentials are not currently associated with multiple accounts (this file is gitignored: each developer sets their own; for CI set it in the environment):
+It's recommended to explicitly set the account ID in `apps/web/.env` even if your Cloudflare credentials are not currently associated with multiple accounts. For CI set the account ID in the environment:
 
 ```sh
 CLOUDFLARE_ACCOUNT_ID=<id>
@@ -31,7 +31,7 @@ CLOUDFLARE_ACCOUNT_ID=<id>
 
 `cf` and the Cloudflare Vite plugin load `CLOUDFLARE_*` names from `.env` files in `apps/web`; the worker never gets them (it only gets the bindings declared in `cloudflare.config.ts`).
 
-Your account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the repository.
+Note that the account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the repository.
 
 ## Setup Options
 
