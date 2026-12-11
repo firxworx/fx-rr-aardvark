@@ -136,10 +136,7 @@ Ask before adding dependencies; weigh the platform against a library:
 ## Agent skills
 
 - Skills in `.agents/skills` and `.claude/skills` are gitignored and restored from `skills-lock.json` (`skills` CLI).
-- Custom skills for this repo use the `cx-` prefix and are committed (`.gitignore` exceptions):
-  - files in `.agents/skills/cx-<name>/` (read by most agents)
-  - Claude Code reads `.claude/skills`: add a relative symlink `.claude/skills/cx-<name>` → `../../.agents/skills/cx-<name>`
-  - never add them to `skills-lock.json`; read `docs/setup.md` before adding a custom skill
+- Custom skills for this repo use the `cx-` prefix and are committed in `.agents/skills/cx-<name>/` with a `.claude/skills` symlink; never add them to `skills-lock.json`. Read "Custom skills" in `docs/setup.md` before adding one.
 - Prefer instructions in `SKILL.md` that an agent follows over scripts to maintain; add a script only for work that must be exact or repeatable.
 
 ## Markdown
