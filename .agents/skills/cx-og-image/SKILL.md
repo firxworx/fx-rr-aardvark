@@ -5,8 +5,7 @@ description: Make the 1200x630 Open Graph (social card) PNG of the web app from 
 
 # Open Graph image
 
-`template.html` (next to this file) is the default design: site host, brand heading, and a 2-line tagline on a dark
-background.
+`template.html` (next to this file) is the default design: site host, brand heading, and a 2-line tagline on a dark background.
 
 The default output is: `apps/web/public/images/og-default.png`; `image` in `apps/web/app/seo.ts` references the corresponding pathname.
 
@@ -41,8 +40,6 @@ The default output is: `apps/web/public/images/og-default.png`; `image` in `apps
 
 ## Rules
 
-- Keep 1200x630 (`width` and `height` of `image` in `apps/web/app/seo.ts`). Keep text inside the 88px padding: some
-  platforms crop the edges.
-- Fonts: the template uses system fonts, so the output depends on the machine. For a fixed font, add a `@font-face`
-  with a `url()` to a font file (woff2 works).
+- Keep 1200x630 (`width` and `height` of `image` in `apps/web/app/seo.ts`). Keep text inside the 88px padding: some platforms crop the edges.
+- Fonts: the template uses system fonts, so the output depends on the machine. For a fixed font, add a `@font-face` with a `url()` to a font file (woff2 works).
 - A design change the user wants to keep: edit `template.html` in this skill too.

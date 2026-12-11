@@ -6,9 +6,7 @@ Runtime-agnostic: works in Cloudflare Workers, Node.js, and browsers. No depende
 
 ## Exports
 
-- `@workspace/core/errors`: custom error classes (`CustomError` and subclasses) and error utilities
-  (`getErrorMessage()`, `toError()`)
-- `@workspace/core/helpers`: type guards, invariant assertions, `ensure*` helpers for values and query results, and
-  HTTP status helpers
+- `@workspace/core/errors`: custom error classes (`CustomError` and subclasses) and error utilities (`getErrorMessage()`, `toError()`)
+- `@workspace/core/helpers`: type guards, invariant assertions, `ensure*` helpers for values and query results, and HTTP status helpers
 
 Refer to the `exports` entry in `package.json` and the source in `src/`.

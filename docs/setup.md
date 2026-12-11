@@ -2,8 +2,7 @@
 
 You can set up the workspace manually, with the included setup script, or with an agent skill.
 
-The app deploys with the [`cf` CLI](https://developers.cloudflare.com/cf/) (a dev dependency of `apps/web`; Wrangler
-is not used). Its configuration `apps/web/cloudflare.config.ts` is committed: the setup script sets the project values (worker name and site URLs) at the top of the file. They are public, so never put secrets or the account ID there.
+The app deploys with the [`cf` CLI](https://developers.cloudflare.com/cf/) (a dev dependency of `apps/web`; Wrangler is not used). Its configuration `apps/web/cloudflare.config.ts` is committed: the setup script sets the project values (worker name and site URLs) at the top of the file. They are public, so never put secrets or the account ID there.
 
 ## Pre-Setup
 
@@ -30,16 +29,13 @@ It's recommended to explicitly set the account ID in `apps/web/.env` even if you
 CLOUDFLARE_ACCOUNT_ID=<id>
 ```
 
-`cf` and the Cloudflare Vite plugin load `CLOUDFLARE_*` names from `.env` files in `apps/web`; the worker never gets
-them (it only gets the bindings declared in `cloudflare.config.ts`).
+`cf` and the Cloudflare Vite plugin load `CLOUDFLARE_*` names from `.env` files in `apps/web`; the worker never gets them (it only gets the bindings declared in `cloudflare.config.ts`).
 
-Your account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the
-repository.
+Your account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the repository.
 
 ## Setup Options
 
-Every option sets the site URLs (`SITE_URL` and `PREVIEW_SITE_URL`) that the app is served from: your custom domain, or
-`https://<worker_name>.<subdomain>.workers.dev` (the preview worker is `<worker_name>-preview`).
+Every option sets the site URLs (`SITE_URL` and `PREVIEW_SITE_URL`) that the app is served from: your custom domain, or `https://<worker_name>.<subdomain>.workers.dev` (the preview worker is `<worker_name>-preview`).
 
 The `cf` CLI does not have a command that shows your `workers.dev` subdomain. You can find it:
 
@@ -62,8 +58,7 @@ cp .dev.vars.example .dev.vars
 
 Generate a value for each `__GENERATE_SECRET__` in `.dev.vars` with `openssl rand -base64 32`.
 
-Run `pnpm install` to install dependencies then `pnpm typegen` to generate types (`cf workers types` and react-router
-types):
+Run `pnpm install` to install dependencies then `pnpm typegen` to generate types (`cf workers types` and react-router types):
 
 ```sh
 pnpm install
@@ -90,19 +85,15 @@ The script is at `scripts/setup.ts` and does the following:
 - `README.md`: rewrite title
 - optionally reset git history
 
-The script is safe to re-run: `.dev.vars` is never overwritten without `--force` (which writes a `.bak` first), and when
-the workspace name is unchanged the worker name and site URLs default to the current values in `cloudflare.config.ts`.
+The script is safe to re-run: `.dev.vars` is never overwritten without `--force` (which writes a `.bak` first), and when the workspace name is unchanged the worker name and site URLs default to the current values in `cloudflare.config.ts`.
 
 Pass `--yes` (with `--name`, `--worker`, `--site-url`, ...) to run unattended; or `--help` to view all option flags.
 
 ### Option 3: Agent Workspace Setup Skill
 
-Ask your agent to set up the workspace: the `cx-workspace-setup` skill asks for each value (workspace and app name,
-description, worker name, Cloudflare account, production and preview URLs or a custom domain), shows the planned
-changes, and applies them after you confirm.
+Ask your agent to set up the workspace: the `cx-workspace-setup` skill asks for each value (workspace and app name, description, worker name, Cloudflare account, production and preview URLs or a custom domain), shows the planned changes, and applies them after you confirm.
 
-The skill runs the setup script, plus sets `APP_NAME` and the default description, adds a custom domain,
-and lists what is left to do (refer to [checklist.md](./checklist.md)).
+The skill runs the setup script, plus sets `APP_NAME` and the default description, adds a custom domain, and lists what is left to do (refer to [checklist.md](./checklist.md)).
 
 You can safely run the skill again, e.g. to change the worker name or a domain later.
 
@@ -121,8 +112,7 @@ pnx skills install              # restore from skills-lock.json (experimental)
 
 Review the lockfile and remove any skills that your project does not need.
 
-`pnx skills update` updates skills to their latest versions and changes the lockfile. Skills are instructions for
-agents: review the changes before committing them.
+`pnx skills update` updates skills to their latest versions and changes the lockfile. Skills are instructions for agents: review the changes before committing them.
 
 ### Custom skills
 
@@ -131,19 +121,15 @@ Custom skills for the workspace use the `cx-` prefix and are committed (refer to
 - `cx-og-image`: makes the Open Graph image (`apps/web/public/images/og-default.png`) from an HTML template
 - `cx-workspace-setup`: sets up the template for a new project (refer to [Option 3](#option-3-agent-workspace-setup-skill))
 
-Each one lives in `.agents/skills/cx-<name>`, the directory that most agents read (Codex, Cursor, Gemini CLI, GitHub
-Copilot, OpenCode, and others). Claude Code reads `.claude/skills`, so it gets a relative symlink, the same layout the
-`skills` CLI uses for the skills it installs:
+Each one lives in `.agents/skills/cx-<name>`, the directory that most agents read (Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode, and others). Claude Code reads `.claude/skills`, so it gets a relative symlink, the same layout the `skills` CLI uses for the skills it installs:
 
 ```sh
 ln -s ../../.agents/skills/cx-<name> .claude/skills/cx-<name>
 ```
 
-The `skills` CLI lists custom skills as `untracked` and leaves them alone: `install`, `update`, and `check` only handle
-skills in the lockfile, and `remove --all` skips untracked skills (remove one by name to delete it).
+The `skills` CLI lists custom skills as `untracked` and leaves them alone: `install`, `update`, and `check` only handle skills in the lockfile, and `remove --all` skips untracked skills (remove one by name to delete it).
 
-On Windows, git checks out symlinks as plain text files unless symlinks are enabled (`git config core.symlinks true`
-with Developer Mode on): without them, copy the skill directory into `.claude/skills` instead.
+On Windows, git checks out symlinks as plain text files unless symlinks are enabled (`git config core.symlinks true` with Developer Mode on): without them, copy the skill directory into `.claude/skills` instead.
 
 If you do not use Claude Code you can safely delete `CLAUDE.md` and the `.claude` directory if they exist.
 
@@ -159,20 +145,17 @@ Customize the application:
 
 ## Environments
 
-`apps/web/cloudflare.config.ts` is a function of the Vite mode (`--mode`) that returns the whole configuration for
-that mode (nothing is inherited or merged):
+`apps/web/cloudflare.config.ts` is a function of the Vite mode (`--mode`) that returns the whole configuration for that mode (nothing is inherited or merged):
 
 - `development` (the default of `pnpm dev`): local dev server
 - `preview`: a separate worker named `<worker_name>-preview`
 - `production` (the default of builds): the production worker, also used by `vite preview` and the e2e tests
 
-Deploy scripts build with the mode then deploy the build (`cf deploy --prebuilt` deploys the mode recorded in the
-build):
+Deploy scripts build with the mode then deploy the build (`cf deploy --prebuilt` deploys the mode recorded in the build):
 
 - `pnpm --filter web run deploy` - production
 - `pnpm --filter web run deploy:preview` - preview (`react-router build --mode preview`)
-- `pnpm --filter web run deploy:version` - upload a production version without deploying it (refer to
-  [checklist.md](./checklist.md))
+- `pnpm --filter web run deploy:version` - upload a production version without deploying it (refer to [checklist.md](./checklist.md))
 
 Wrangler's `--env` and `CLOUDFLARE_ENV` (in Cloudflare docs) do not apply: build with `--mode`.
 
@@ -185,38 +168,27 @@ To add an environment:
 
 ## Secrets
 
-Secrets are declared with `bindings.secret()` in `cloudflare.config.ts` and their values are set outside it. A deploy
-fails by design when a declared secret is not set.
+Secrets are declared with `bindings.secret()` in `cloudflare.config.ts` and their values are set outside it. A deploy fails by design when a declared secret is not set.
 
-Locally, only the values of declared secrets are loaded from `.dev.vars` (or `.dev.vars.<mode>` when it exists, instead
-of `.dev.vars`).
+Locally, only the values of declared secrets are loaded from `.dev.vars` (or `.dev.vars.<mode>` when it exists, instead of `.dev.vars`).
 
-Vars such as `ENVIRONMENT` and `SITE_URL` always come from `cloudflare.config.ts` for the mode: the dev
-server (`pnpm dev`) uses the `development` values and local previews (`pnpm --filter web preview`) the `production`
-values.
+Vars such as `ENVIRONMENT` and `SITE_URL` always come from `cloudflare.config.ts` for the mode: the dev server (`pnpm dev`) uses the `development` values and local previews (`pnpm --filter web preview`) the `production` values.
 
 Generated types (`pnpm typegen`) include the declared bindings only.
 
-`apps/web/workers/app.ts` validates secrets and variables with the schema in `apps/web/app/env.server.ts` when the
-worker starts, so a deploy or the dev server fails with a message that names each invalid variable. Loaders, actions,
-and middleware read the validated values with `context.get(envContext)`.
+`apps/web/workers/app.ts` validates secrets and variables with the schema in `apps/web/app/env.server.ts` when the worker starts, so a deploy or the dev server fails with a message that names each invalid variable. Loaders, actions, and middleware read the validated values with `context.get(envContext)`.
 
 ### Module Scope
 
-Anything that holds a secret or variable should be created when handling a request instead of in module scope, e.g.
-not `const client = new ApiClient(env.API_KEY)` at the top of a file:
+Anything that holds a secret or variable should be created when handling a request instead of in module scope, e.g. not `const client = new ApiClient(env.API_KEY)` at the top of a file:
 
 - module scope runs once per isolate (an instance of the worker that handles many requests)
-- when only secrets or variables change (`cf workers secrets update` or the dashboard), Cloudflare may keep using
-  isolates that are already running, so a value created at module scope keeps the previous secret
-- the `env` of each request has the new values: `workers/app.ts` parses it for each request, and the toast middleware
-  creates its cookie storage for each request
+- when only secrets or variables change (`cf workers secrets update` or the dashboard), Cloudflare may keep using isolates that are already running, so a value created at module scope keeps the previous secret
+- the `env` of each request has the new values: `workers/app.ts` parses it for each request, and the toast middleware creates its cookie storage for each request
 
 ### Deployed Secrets
 
-Use a different value for each environment. `cf` cannot set a secret on a worker that does not exist yet: pass the
-secrets of the first deploy of each worker in a file (`.env` or JSON format) kept outside the repository, e.g. from
-`apps/web`:
+Use a different value for each environment. `cf` cannot set a secret on a worker that does not exist yet: pass the secrets of the first deploy of each worker in a file (`.env` or JSON format) kept outside the repository, e.g. from `apps/web`:
 
 ```sh
 printf 'TOAST_COOKIE_SECRET=%s\n' "$(openssl rand -base64 32)" > ~/secrets.production.env
@@ -234,8 +206,6 @@ Use `<worker_name>-preview` for the preview worker.
 
 ## Additional Considerations
 
-The following considerations are omitted from this repository because they can vary significantly depending on project
-requirements and team preferences:
+The following considerations are omitted from this repository because they can vary significantly depending on project requirements and team preferences:
 
-Consider enforcement of commit message style with tools like `@commitlint/cli` + `@commitlint/config-conventional`;
-use them alongside tools such as `lefthook` or `husky` to run commitlint on commit.
+Consider enforcement of commit message style with tools like `@commitlint/cli` + `@commitlint/config-conventional`; use them alongside tools such as `lefthook` or `husky` to run commitlint on commit.

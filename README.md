@@ -15,18 +15,14 @@ App Features:
 - [nuqs](https://nuqs.dev/) for search/query params as state with strong typing and validation
 - CSP (strict nonce-based policy via `@workspace/security/csp`) with nonce generation in worker entrypoint
 - security headers (HSTS, referrer/permissions policies, etc.) via `@workspace/security/security-headers` plus `public/_headers` for static assets
-- cache headers including immutable caching for hashed assets (`/assets/` is reserved for build output: never create
-  `public/assets`)
-- shared React Router middleware and primitives via `@workspace/rr` (CSRF origin guard, trailing-slash redirects,
-  server-initiated flash toasts, CSP nonce context, request logging, and `<RouteTransition>`)
-- theme (light/dark/system) via `@workspace/rr/theme` + `@workspace/rr/theme/server` with an example theme selector
-  component in `apps/web`
+- cache headers including immutable caching for hashed assets (`/assets/` is reserved for build output: never create `public/assets`)
+- shared React Router middleware and primitives via `@workspace/rr` (CSRF origin guard, trailing-slash redirects, server-initiated flash toasts, CSP nonce context, request logging, and `<RouteTransition>`)
+- theme (light/dark/system) via `@workspace/rr/theme` + `@workspace/rr/theme/server` with an example theme selector component in `apps/web`
 
 Styling:
 
 - [base-ui](https://base-ui.com/) configuration with recommendations from docs (`CSPProvider`, root element, body classes, etc.)
-- tailwindcss v4 with semantic tokens, variants, and utilities for components built on Base UI, with
-  [coss-ui](https://coss.com/ui) as the reference
+- tailwindcss v4 with semantic tokens, variants, and utilities for components built on Base UI, with [coss-ui](https://coss.com/ui) as the reference
 
 Typography:
 
@@ -58,8 +54,7 @@ See [AGENTS.md#layout](./AGENTS.md#layout) for details on the workspace layout a
 
 ## Setup
 
-You can set up the workspace manually, use the included setup script (`pnpm setup:workspace`), or ask your agent to
-set it up with the included `cx-workspace-setup` skill.
+You can set up the workspace manually, use the included setup script (`pnpm setup:workspace`), or ask your agent to set it up with the included `cx-workspace-setup` skill.
 
 The setup guide covers important points about working with this workspace and customizing it for your project:
 
@@ -85,11 +80,9 @@ pnpm syncpack list    # analyze dependency versions
 pnpm syncpack fix     # analyze dependency versions (fix/write mode)
 ```
 
-Agent tooling `pnpm shot` script takes a screenshot of the dev server for visual checks (dev server must be running).
-See `apps/web/scripts/shot.ts` for details.
+Agent tooling `pnpm shot` script takes a screenshot of the dev server for visual checks (dev server must be running). See `apps/web/scripts/shot.ts` for details.
 
-For convenience run `pnpm kill:port <port>` to kill a process running on a given port.
-This is handy if the dev server is not responding or if it was left running in the background by an agent.
+For convenience run `pnpm kill:port <port>` to kill a process running on a given port. This is handy if the dev server is not responding or if it was left running in the background by an agent.
 
 ## Deployment
 
@@ -100,8 +93,7 @@ pnpm deploy           # build and deploy production worker
 pnpm deploy:preview   # build and deploy preview worker
 ```
 
-Refer to the `build` and `deploy*` scripts in `apps/web/package.json` and Environments in
-[docs/setup.md](./docs/setup.md#environments).
+Refer to the `build` and `deploy*` scripts in `apps/web/package.json` and Environments in [docs/setup.md](./docs/setup.md#environments).
 
 Review [docs/checklist.md](./docs/checklist.md) before deploying a project to production.
 
