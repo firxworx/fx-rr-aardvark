@@ -57,7 +57,7 @@ description: Set up this template for a new project - workspace and app name, de
 
 ## Cloudflare account
 
-`cf` takes the account from `CLOUDFLARE_ACCOUNT_ID` in its environment, or else from `accountId` in `cloudflare.config.ts`. `cf` and the Cloudflare Vite plugin load `CLOUDFLARE_*` names from `.env` files in the directory they run in (`apps/web` for the package scripts); the worker never gets them. `cf` keeps its own login (not Wrangler's).
+"Cloudflare Account" in `docs/setup.md` explains where `cf` reads the account ID from.
 
 List the accounts of the user's login from the repo root (prints only ids and names; Cloudflare's default account name contains the owner's email):
 
@@ -78,7 +78,7 @@ If it fails the user is not logged in: suggest `! pnpm --filter web exec cf auth
 
 ## Account subdomain
 
-`cf` has no command for the workers.dev subdomain of an account. Ask the user for it: it is shown under Workers & Pages in the Cloudflare dashboard, in the URL that the first `cf deploy` prints, and from the Cloudflare API (https://developers.cloudflare.com/api/workers/subdomains/methods/get/, which needs an API token the user creates). An account without a subdomain gets one when the user registers it in the dashboard. Without it, keep `https://<worker>.workers.dev` and list adding the subdomain under what is left (the script prints it as a next step).
+`cf` has no command for the workers.dev subdomain of an account. Ask the user for it ("Setup Options" in `docs/setup.md` lists where to find it; the API needs a token the user creates). An account without a subdomain gets one when the user registers it in the dashboard. Without it, keep `https://<worker>.workers.dev` and list adding the subdomain under what is left (the script prints it as a next step).
 
 ## Rules
 

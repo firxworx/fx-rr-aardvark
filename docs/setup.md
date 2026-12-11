@@ -16,7 +16,7 @@ Review `.editorconfig` and adjust to your preferences or delete this file.
 
 This applies to every setup option below.
 
-`cf` must be authenticated to your Cloudflare account. Sign in and list the accounts of your login:
+`cf` must be authenticated to your Cloudflare account (it keeps its own login, separate from Wrangler's). Sign in and list the accounts of your login:
 
 ```sh
 pnpm --filter web exec cf auth login
@@ -31,7 +31,7 @@ CLOUDFLARE_ACCOUNT_ID=<id>
 
 `cf` and the Cloudflare Vite plugin load `CLOUDFLARE_*` names from `.env` files in `apps/web`; the worker never gets them (it only gets the bindings declared in `cloudflare.config.ts`).
 
-Note that the account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the repository.
+Note that the account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the repository. `CLOUDFLARE_ACCOUNT_ID` in the environment takes precedence over `accountId`.
 
 ## Setup Options
 
