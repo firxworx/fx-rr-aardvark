@@ -97,6 +97,15 @@ Client navigation to a link with a trailing slash does not redirect, but the can
 
 Generate links with React Router's [`href()`](https://reactrouter.com/api/utils/href): it builds paths without a trailing slash from the routes manifest with type-safe params, so a renamed or removed route fails the typecheck instead of leaving a broken link.
 
+## Outside Production
+
+Environments other than production stay out of search indexes, whatever the `noIndex` values of routes:
+
+- `robots.txt` (`app/routes/robots.txt.ts`) disallows crawling
+- the worker sends `X-Robots-Tag: noindex` with its responses (`workers/app.ts`)
+
+Crawlers that obey `robots.txt` do not request the pages, so they do not see the header and may still index a linked URL: only restricted access (e.g. Cloudflare Access) prevents it.
+
 ## Notes
 
 - Do not set the title, description, canonical URL, robots, Open Graph, or X (Twitter) tags with a route `meta` export or by rendering `<title>`, `<meta>`, or `<link rel="canonical">` in route components: they would duplicate the tags of `<DocumentSeo />`. The root still renders `<Meta />`, so `meta` exports work for other tags (refer to Not Included).
@@ -104,7 +113,6 @@ Generate links with React Router's [`href()`](https://reactrouter.com/api/utils/
 - JSON-LD is rendered at the start of `<body>`, where search engines read it. Text is escaped so that it cannot end the script element (e.g. `</script>` in a post title). It is data, not a script that runs: the CSP does not apply to it.
 - X (Twitter) reads `og:title`, `og:description`, and `og:image`: only `twitter:card` (pages with an image) and `twitter:site` (when set) are rendered.
 - To show live state in the title (e.g. an unread count), set `document.title` in an effect: crawlers read the title of the server render.
-- Robots rules outside production (`robots.txt` and `X-Robots-Tag`) do not depend on `noIndex`: refer to the SEO section of the [checklist](./checklist.md).
 
 ## Not Included
 

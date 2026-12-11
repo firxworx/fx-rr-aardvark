@@ -132,7 +132,7 @@ Health checks and external monitoring:
 
 ## SEO and Sharing
 
-- [ ] **[included]** `robots.txt` disallows crawling and the worker sends `X-Robots-Tag: noindex` outside of production. Crawlers that obey `robots.txt` do not see the header and may still index a linked URL: only restricted access prevents it
+- [ ] **[included]** `robots.txt` and `X-Robots-Tag: noindex` keep other environments out of search indexes, but only restricted access fully prevents it (refer to [seo.md](./seo.md#outside-production))
 - [ ] **[included]** URLs with a trailing slash redirect to the URL without it; canonical URLs and the sitemap use the same form
 
 If the project has public pages:
