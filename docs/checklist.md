@@ -8,8 +8,7 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 
 - [ ] Run the setup script, or the `cx-workspace-setup` skill, or complete the manual steps in [setup.md](./setup.md)
 - [ ] Review and commit `apps/web/cloudflare.config.ts` (setup sets the worker name and site URLs)
-- [ ] Set the app name in `apps/web/app/constants.ts` and the default title, description, and share image in
-  `apps/web/app/seo.ts` (refer to [seo.md](./seo.md))
+- [ ] Set the app name in `apps/web/app/constants.ts` and the default title, description, and share image in `apps/web/app/seo.ts` (refer to [seo.md](./seo.md))
 - [ ] Replace favicons, touch icon, and `public/images/og-default.png`
   - The custom agent skill `cx-og-image` can generate an OG image based on the `template.html` included with the skill.
 - [ ] Remove demo content: home page, example route, GitHub link
@@ -25,18 +24,16 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 - [ ] Enable "Always Use HTTPS" for the zone: **SSL/TLS > Edge Certificates** in the Cloudflare dashboard
   - zone settings cannot be set in `cloudflare.config.ts`; this setting applies to every host in the zone
   - does not apply to `workers.dev`: browsers always use https for `.dev` domains
-- [ ] Set `workersDev` and `previewUrls` to `false` in production: otherwise the app has public URLs that bypass WAF
-  and rate limiting rules of the zone and duplicate its content
-- [ ] **Review HSTS `includeSubDomains` before using an apex domain**: browsers will require https for every subdomain
-  for a year. Update both `packages/security/src/security-headers.ts` and `apps/web/public/_headers`
+- [ ] Set `workersDev` and `previewUrls` to `false` in production: otherwise the app has public URLs that bypass WAF and rate limiting rules of the zone and duplicate its content
+- [ ] **Review HSTS `includeSubDomains` before using an apex domain**: browsers will require https for every subdomain for a year. Update both `packages/security/src/security-headers.ts` and `apps/web/public/_headers`
 - [ ] Enable DNSSEC; add CAA records
 - [ ] Configure SPF, DKIM, and DMARC, including for a domain that does not send email
 
 ## Environments and Secrets
 
-- [ ] **[included]** Preview environment deploys as its own worker ([setup.md](./setup.md))
+- [ ] **[included]** Preview environment deploys as its own worker ([environment.md](./environment.md))
 - [ ] **[included]** Environment variables are validated at startup; deploy fails if a required secret is not set
-- [ ] Set secrets for each environment with different values; list new secrets in `secrets.required`
+- [ ] Set secrets for each environment with different values (refer to [environment.md](./environment.md))
 - [ ] Use separate resources (D1, KV, R2, queues) for each environment
 - [ ] Restrict access to non-production environments (e.g. Cloudflare Access)
 - [ ] Plan how to rotate each secret (cookie `secrets` accepts multiple: the first signs and all verify)
@@ -49,8 +46,7 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 - [ ] Update the CSP for each third party (analytics, fonts, images, embeds, payments); avoid `unsafe-inline`
 - [ ] Add CSP violation reporting (`report-to`)
 - [ ] Review `Cross-Origin-Opener-Policy` and `Permissions-Policy` if using OAuth popups, payments, camera, or location
-- [ ] Exempt endpoints that accept a cross-site POST from a browser (SAML, OAuth `form_post`) via the `exempt` option of
-  `crossOriginMiddleware()` (`@workspace/rr/security/server`) in `app/root.tsx`
+- [ ] Exempt endpoints that accept a cross-site POST from a browser (SAML, OAuth `form_post`) via the `exempt` option of `crossOriginMiddleware()` (`@workspace/rr/security/server`) in `app/root.tsx`
 - [ ] Verify signatures of webhooks (the cross-origin check does not apply to server to server requests)
 - [ ] Validate all input at the boundary with zod; limit body and upload sizes
 - [ ] Validate redirect targets that come from user input (`@workspace/security/request-origin`)
@@ -86,12 +82,12 @@ If the project stores data:
 
 Refer to [logging.md](./logging.md).
 
-- [ ] **[included]** Workers Logs is enabled and every request is logged (`head_sampling_rate`)
-- [ ] **[included]** Structured (JSON) logs with the request ID, method, and path
-- [ ] **[included]** Query strings are removed from logged URLs (`redact_query_string`)
+- [ ] **[included]** Workers Logs is enabled and every request is logged (`headSamplingRate`)
+- [ ] **[included]** Structured (JSON) logs with the Ray ID, method, and path
+- [ ] **[included]** Query strings are removed from logged URLs (`redactQueryString`)
 - [ ] **[included]** Workers Issues is enabled: errors and 5xx responses are grouped. It may incur costs.
 - [ ] Set up notifications for Issues (automations)
-- [ ] Estimate the cost of logs at expected traffic; review `LOG_LEVEL` and `head_sampling_rate`
+- [ ] Estimate the cost of logs at expected traffic; review `LOG_LEVEL` and `headSamplingRate`
 - [ ] Do not log personal data, tokens, or cookies; check that paths do not contain sensitive information
 - [ ] Workers Logs are kept for up to seven days: export logs if they must be kept longer (OpenTelemetry or Logpush)
 - [ ] **[included]** Client errors caught by react-router and react are logged by `reportClientError()`
@@ -109,7 +105,7 @@ Health checks and external monitoring:
 
 ## CI and Release
 
-- [ ] **[included]** CI runs lint, dependency version checks, typecheck, unit tests, build, and smoke tests
+- [ ] **[included]** CI runs lint, dependency version checks, unused code checks (knip), typecheck, unit tests, build, and smoke tests
 - [ ] **[included]** Dependencies must be at least one day old (`minimumReleaseAge`); CI actions are pinned to a commit
 - [ ] Add smoke tests for critical paths of the project (`apps/web/e2e`)
 - [ ] Protect the main branch: require a pull request and the CI check
@@ -118,15 +114,13 @@ Health checks and external monitoring:
 - [ ] Review `pnpm audit` results for build tools, which run in CI and on developer machines.
 - [ ] Enable secret scanning with push protection
 - [ ] If CI deploys: use an API token scoped to what it needs (least privilege), stored as an environment secret
-- [ ] Plan gradual rollout: `deploy:version` uploads a version, then `cf workers deployments create` splits traffic
-  (`--strategy percentage --versions '[{"version_id":"<id>","percentage":10},...]'`)
-- [ ] **Rehearse a rollback** (`cf workers deployments create` with the previous version at 100%; find it with
-  `cf workers deployments list`), including migrations
+- [ ] Plan gradual rollout: `deploy:version` uploads a version, then `cf workers deployments create` splits traffic (`--strategy percentage --versions '[{"version_id":"<id>","percentage":10},...]'`)
+- [ ] **Rehearse a rollback** (`cf workers deployments create` with the previous version at 100%; find it with `cf workers deployments list`), including migrations
 - [ ] Check a tab that was open before a deploy: it may request assets of the previous version
 
 ## Quality
 
-- [ ] **[included]** Hashed assets are cached as immutable (`/assets/*` in `public/_headers`); never create `public/assets/`
+- [ ] **[included]** Hashed assets are cached as immutable (`/assets/*` in `public/_headers`)
 - [ ] Set a budget for Core Web Vitals and measure with real user data
 - [ ] Set cache headers for public responses; purge as required
 - [ ] Optimize images: dimensions, formats, lazy loading
@@ -138,11 +132,8 @@ Health checks and external monitoring:
 
 ## SEO and Sharing
 
-- [ ] **[included]** `robots.txt` disallows crawling and the worker sends `X-Robots-Tag: noindex` outside of production.
-  Crawlers that obey `robots.txt` do not see the header and may still index a linked URL: only restricted access
-  prevents it
-- [ ] **[included]** URLs with a trailing slash redirect to the URL without it; canonical URLs and the sitemap use the
-  same form
+- [ ] **[included]** `robots.txt` and `X-Robots-Tag: noindex` keep other environments out of search indexes, but only restricted access fully prevents it (refer to [seo.md](./seo.md#outside-production))
+- [ ] **[included]** URLs with a trailing slash redirect to the URL without it; canonical URLs and the sitemap use the same form
 
 If the project has public pages:
 

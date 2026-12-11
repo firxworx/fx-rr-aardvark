@@ -8,7 +8,7 @@ Always keep module file paths and `app/routes.ts` entries in agreement for maint
 
 ## Naming & Layout Convention Rules
 
-The convention has similarities to the file route conventions of `@react-router/fs-routes` for familiarity however is it is revised to ensure consistent output from coding agents.
+The convention has similarities to the file route conventions of `@react-router/fs-routes` for familiarity but is revised to ensure consistent output from coding agents.
 
 ### 1. Pathless Layout Groups: `(group)/`
 
@@ -17,11 +17,12 @@ The convention has similarities to the file route conventions of `@react-router/
   - `routes/(site)/_layout.tsx` wraps public site routes with `<AppLayout>` and `<RouteTransition>`.
   - `routes/(auth)/_layout.tsx` can wrap `/login`, `/signup`, `/reset-password` with centered auth chrome.
 
-**Shell & glob caveat:** Parentheses are special in both shells and glob engines (Biome, `knip`, Vitest treat `(...)` as grouping). Single-quote paths containing `(group)` in shell commands, and escape parentheses or use `**` when writing glob patterns that must match inside a group folder.
+**Shell & glob caveat:** `$` and `(...)` are special in shells, and glob engines (Biome, `knip`, Vitest) treat `(...)` as grouping. Single-quote paths containing `$` or `(group)` in shell commands, and escape parentheses or use `**` when writing glob patterns that must match inside a group folder.
 
 ### 2. URL Segments & Hierarchy: Folders First
 
 **Use folders for URL hierarchy** in UI routes:
+
 - `routes/(site)/posts/_layout.tsx` → layout for `/posts/*`
 - `routes/(site)/posts/index.tsx` → `/posts`
 - `routes/(site)/posts/$slug.tsx` → `/posts/:slug`
@@ -44,7 +45,6 @@ The convention has similarities to the file route conventions of `@react-router/
 
 - `$name.tsx` (or `$name/route.tsx`) denotes a URL parameter (`:name`).
 - `$.tsx` (or `<prefix>.$.tsx`) denotes a splat route (`*`).
-- Single-quote paths containing `$` or `(...)` in shell commands so the shell does not expand variables or interpret subshells.
 
 ### 5. Special Roles: Leading `_`
 
@@ -55,58 +55,49 @@ Leading `_` is reserved for files with a special framework role (never for `fs-r
 
 ### 6. Resource Routes (No Default Component)
 
-In react-router, _resource routes_ export `loader` and/or `action` and no default React component so they don't render any UI. Examples include API routes, dynamic robots.txt, etc. Modules typically have `.ts` extension.
+In React Router, _resource routes_ export `loader` and/or `action` and no default React component so they don't render any UI. Examples include API routes, dynamic robots.txt, etc. Modules typically have `.ts` extension.
 
-Flat resource routes live directly under `app/routes/` using **bare dots** — never `[.]` bracket syntax of fs-routes.
+Flat resource routes live directly under `app/routes/` using **bare dots**:
 
-  - `routes/health.ts` → `/health`
-  - `routes/robots.txt.ts` → `/robots.txt`
-  - `routes/sitemap.xml.ts` → `/sitemap.xml`
-  - `routes/actions.theme.ts` → `/actions/theme`
-  - `routes/api.search.ts` → `/api/search`
-- **No `[.]` escape syntax:** Bare dots are unambiguous because `routes.ts` is the source of truth. Drop `.ts`: if the trailing segment is a file extension (`.txt`, `.xml`, `.json`, `.ico`), it maps to that extension; otherwise dots represent `/` path segments.
+- `routes/health.ts` → `/health`
+- `routes/robots.txt.ts` → `/robots.txt`
+- `routes/sitemap.xml.ts` → `/sitemap.xml`
+- `routes/actions.theme.ts` → `/actions/theme`
+- `routes/api.search.ts` → `/api/search`
+
+Rules:
+
+- **No `[.]` escape syntax** (as in fs-routes): Bare dots are unambiguous because `routes.ts` is the source of truth. Drop `.ts`: if the trailing segment is a file extension (`.txt`, `.xml`, `.json`, `.ico`), it maps to that extension; otherwise dots represent `/` path segments.
 - If an app grows many API or action resource routes (e.g. > 5 under one prefix), group them into a matching folder (`routes/api/search.ts`, `routes/actions/theme.ts`) wired with `prefix(...)` in `routes.ts`.
 
 ### 7. Middleware & Error Boundary Placement
 
-- `app/root.tsx` holds the HTML document shell (`Layout`), global security/canonical middleware (`crossOriginMiddleware`, `trailingSlashMiddleware`, `toastMiddleware`), root providers, `<DocumentSeo>`, and root `ErrorBoundary`.
+- `app/root.tsx` holds the HTML document shell (`Layout`), global middleware (`crossOriginMiddleware`, `trailingSlashMiddleware`, `toastMiddleware`), root providers, `<DocumentSeo>`, and root `ErrorBoundary`.
 - App chrome (`<AppLayout>` + `<RouteTransition>`) lives in `routes/(site)/_layout.tsx` (not `root.tsx`), so:
   - Standalone routes (e.g. `/login`, embeds, or print views) do not inherit the main header/footer.
   - `routes/_404.tsx` stays at the top level of `routes.ts` (outside `(site)/_layout.tsx`) and throws `data(null, { status: 404 })`; it bubbles to `root.tsx`'s `ErrorBoundary` (no header/footer) while still running the root `loader` so the user's theme preference applies.
   - Uncaught errors inside `(site)/*` also bubble to `root.tsx`'s `ErrorBoundary` (since `(site)/_layout.tsx` defines no `ErrorBoundary`), preserving full-viewport error pages.
 
-## Reference Configuration (`apps/web/app/routes.ts`)
+## Reference Configuration
+
+[`apps/web/app/routes.ts`](../apps/web/app/routes.ts) is the reference. It wraps site pages in the `(site)` layout and keeps resource routes and the catch-all 404 outside it:
 
 ```ts
-import { index, layout, type RouteConfig, route } from '@react-router/dev/routes'
-
-import { APP_ACTIONS_THEME_PATHNAME } from '@workspace/rr/theme'
-
-// react-router route paths are relative (no leading slash)
-const toRoutePath = (pathname: string): string => pathname.replace(/^\/+/, '')
-
 export default [
-  // site pages wrapped in AppLayout + RouteTransition
   layout('routes/(site)/_layout.tsx', [
     index('routes/(site)/index/route.tsx'),
     route('example', 'routes/(site)/example.tsx'),
   ]),
-
-  // resource routes (no layout chrome)
-  route(toRoutePath(APP_ACTIONS_THEME_PATHNAME), 'routes/actions.theme.ts'),
   route('health', 'routes/health.ts'),
-  route('robots.txt', 'routes/robots.txt.ts'),
-  route('sitemap.xml', 'routes/sitemap.xml.ts'),
-
-  // catch-all 404 (outside site layout; bubbles to root ErrorBoundary with root loader theme)
   route('*', 'routes/_404.tsx'),
 ] satisfies RouteConfig
 ```
 
+## After Adding a Route
+
+- Add the paths of public pages to `SITEMAP_INCLUDE_PATHS` in `app/constants.ts`.
+- Disallow routes that should not be crawled (e.g. `/actions/`) in `app/routes/robots.txt.ts`.
+
 ## Static Analysis (`knip`)
 
-An advantage of an explicit configuration is for static analysis tools like `knip` to resolve exact route entrypoints from a single source of truth in `app/routes.ts`.
-
-Knip's React Router plugin resolves `app/root.tsx`, `app/entry.{client,server}.tsx`, `app/routes.ts`, and every route file referenced by `app/routes.ts` automatically, so `knip.jsonc` does **not** need a broad `app/routes/**/*.{ts,tsx}` entry glob that it would with `@react-router/fs-routes` which risks false positives.
-
-Always pass route file paths as static string literals (e.g. `'routes/actions.theme.ts'`) in `app/routes.ts` so static analysis can resolve them.
+Knip's React Router plugin resolves `app/root.tsx`, `app/entry.{client,server}.tsx`, and every route file referenced by `app/routes.ts`, so `knip.jsonc` needs no broad `app/routes/**` entry glob (which fs-routes would need, at the risk of false positives). Always pass route file paths as static string literals in `app/routes.ts` so knip can resolve them.

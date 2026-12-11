@@ -6,14 +6,11 @@ Works across Cloudflare Workers, Node.js, and browsers. No dependencies on React
 
 ## Exports
 
-- `@workspace/security/csp`: nonce-based Content Security Policy helpers (`createCspNonce()`,
-  `createContentSecurityPolicy()`, `serializeContentSecurityPolicy()`, `CspDirectives`, `ContentSecurityPolicyOptions`)
+- `@workspace/security/csp`: nonce-based Content Security Policy helpers (`createCspNonce()`, `createContentSecurityPolicy()`, `serializeContentSecurityPolicy()`, `CspDirectives`, `ContentSecurityPolicyOptions`)
   - `createContentSecurityPolicy({ nonce, isDevelopment })` returns the strict baseline policy for a Vite + SSR app.
-  - Pass `extend` to append unique sources to existing directives or add new directives without mutating shared state.
-    Edit the returned `CspDirectives` object directly if a directive needs full replacement.
+  - Pass `extend` to append unique sources to existing directives or add new directives without mutating shared state. Edit the returned `CspDirectives` object directly if a directive needs full replacement.
 - `@workspace/security/security-headers`: default security response headers (`SECURITY_HEADERS`, `applySecurityHeaders()`)
-- `@workspace/security/request-origin`: request origin and referrer checks (`isCrossOriginWrite()`,
-  `getSameHostReferrer()`) to protect against CSRF and open redirects
+- `@workspace/security/request-origin`: request origin and referrer checks (`isCrossOriginWrite()`, `getSameHostReferrer()`) to protect against CSRF and open redirects
 
 ## Static Assets (`public/_headers`)
 

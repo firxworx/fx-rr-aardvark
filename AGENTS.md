@@ -2,7 +2,7 @@
 
 pnpm workspace (monorepo) deployed to Cloudflare Workers.
 
-Prefer `pnpm dlx` instead of `npx` for one-off `pnpm` commands; `npx` is still OK if necessary.
+Prefer `pnpm dlx` (or its alias `pnx`) instead of `npx` for one-off commands; `npx` is still OK if necessary.
 
 Ignore contents of `docs.draft/` directory if it exists.
 
@@ -38,9 +38,8 @@ All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared compo
    - **Never import `react` or `react-router`.**
    - Vitest runs in `environment: 'node'`.
 2. **Tier 2 — UI & React Router app kits** (`@workspace/ui`, `@workspace/rr`, `@workspace/seo`):
-   - `@workspace/ui`: reusable Base UI + Tailwind v4 components and global styles. No server code, cookies, actions, or app middleware.
-   - `@workspace/rr`: shared React Router middleware, server helpers, hooks, and framework primitives. **No Tailwind-styled UI components.**
-   - `@workspace/seo`: SEO metadata resolution, canonical URLs, JSON-LD, `<DocumentSeo>`, and `<ErrorSeo>`.
+   - `@workspace/ui`: no server code, cookies, actions, or app middleware.
+   - `@workspace/rr`: **no Tailwind-styled UI components.**
    - **Vertical graduation rule:** create a separate top-level package (like `@workspace/seo` or a future `@workspace/auth`) only when a concern has a substantial, self-contained API surface (multiple cohesive modules, dedicated schemas/types, or distinct dependencies) that would dominate `@workspace/rr`.
 3. **Tier 3 — Apps** (`apps/*`):
    - Composition root and product code: Worker entrypoint (`workers/app.ts`), `entry.{client,server}.tsx`, `root.tsx`, `env.server.ts`, `context.server.ts`, `cloudflare.config.ts`, `routes.ts` + route modules, app chrome (`AppLayout`, `ThemeSelector`, `ErrorBoundary`), and product features.
@@ -57,34 +56,26 @@ Non-negotiable invariants:
 ## Commands
 
 - `pnpm dev` / `pnpm --filter web dev`
-  - Stop it with Ctrl+C or `kill <pid>` (SIGTERM). Never SIGKILL it (`kill -9`, `fuser -k`, `kill-port`): its
-    `workerd` child survives as an orphan. If port 5173 is busy, check what owns it first. To clean up orphans, run
-    `pkill -f "$PWD/node_modules/.*/bin/workerd"` from the repo root: it matches only this repo's `workerd` (with
-    `$PWD` written out it would also match the shell running it).
+  - Stop it with Ctrl+C or `kill <pid>` (SIGTERM). Never SIGKILL it (`kill -9`, `fuser -k`, `kill-port`): its `workerd` child survives as an orphan. If port 5173 is busy, check what owns it first; `pnpm kill:port <port>` sends SIGTERM to the owner, so it is safe for the dev server. To clean up orphans, run `pkill -f "$PWD/node_modules/.*/bin/workerd"` from the repo root: it matches only this repo's `workerd` (with `$PWD` written out it would also match the shell running it).
 - `pnpm check` — biome lint + format (run before considering any task done)
 - `pnpm typecheck`
 - `pnpm test` — vitest
-- `pnpm knip` — unused files, dependencies and exports (runs in CI); run it after adding or removing files,
-  dependencies or exports
+- `pnpm knip` — unused files, dependencies and exports (runs in CI); run it after adding or removing files, dependencies or exports
 
-Deploys with the `cf` CLI; the app's Worker config is `apps/web/cloudflare.config.ts` (committed). Wrangler is not
-used: never add it or a Wrangler config file, and translate Wrangler commands in Cloudflare docs to `cf` (refer to
-https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
+Deploys with the `cf` CLI; the app's Worker config is `apps/web/cloudflare.config.ts` (committed). Wrangler is not used: never add it or a Wrangler config file, and translate Wrangler commands in Cloudflare docs to `cf` (refer to https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
 
 ## Styling
 
 - Read `docs/styling.md` before changing global styles, tokens, the theme, or view transitions.
 - Components are built on Base UI; read `docs/styling.md` "Building Components" before adding or changing one.
-  - Interactive (dialog, menu, select, tooltip, etc.): build from Base UI parts; read the coss-ui version first for
-    structure and details, then adapt it. Never hand-roll focus, keyboard, or ARIA behaviour.
+  - Interactive (dialog, menu, select, tooltip, etc.): build from Base UI parts; read the coss-ui version first for structure and details, then adapt it. Never hand-roll focus, keyboard, or ARIA behaviour.
   - Presentational (card, badge, skeleton, etc.): write directly, following existing `packages/ui` components.
 - Token names follow shadcn/ui and coss-ui (`bg-background`, `text-muted-foreground`): keep them.
 - Tokens use `light-dark()` CSS. One class covers both modes:
   - **Never** write `dark:` color variants unless absolutely necessary.
   - Non-color `dark:` variants (rare) are allowed.
   - Any use of `dark:` should be flagged in your summary.
-- Always prefer Tailwind logical property utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) instead of physical
-  ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`).
+- Always prefer Tailwind logical property utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`) instead of physical ones (`ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`).
 - Navigation is animated by React `<ViewTransition>` (`RouteTransition` from `@workspace/rr/route-transition`, used in `apps/web/app/routes/(site)/_layout.tsx`).
   - Never use the deprecated react-router `viewTransition` prop/option or call `document.startViewTransition()`.
   - Consider view transitions in any UI/UX work.
@@ -109,6 +100,7 @@ https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
 - Environment awareness: do not rely on `import.meta.env.PROD` or `NODE_ENV` to distinguish Cloudflare environments
   - use explicit `ENVIRONMENT` var from the Worker env (set per mode in `cloudflare.config.ts`).
 - Any Cloudflare bindings (D1, R2, Queues, KV, etc) should come from context; never import them globally.
+- Read `docs/environment.md` before adding a variable, secret, binding, or environment.
 - Environment variables: read validated values with `context.get(envContext)` (set in `workers/app.ts`).
   - Never import `env` from `cloudflare:workers` in app code.
   - Never create values or clients from secrets at module scope: an isolate may be reused after a secret changes.
@@ -118,20 +110,17 @@ https://developers.cloudflare.com/cf/wrangler/reference/ and `cf cli search`).
 - Validate all input at the boundary with Zod schemas.
 - SEO: set `seo` in a route `handle` or return it from the loader:
   - Read `docs/seo.md` before adding a route or changing SEO values
-  - Never set SEO tags (title, description, canonical, robots, Open Graph) with a route `meta` export or by rendering
-    `<title>`, `<meta>`, or `<link>` elements in routes: they duplicate the tags of `<DocumentSeo />`.
+  - Never set SEO tags (title, description, canonical, robots, Open Graph) with a route `meta` export or by rendering `<title>`, `<meta>`, or `<link>` elements in routes: they duplicate the tags of `<DocumentSeo />`.
 - Logging: server code uses `createLogger('<name>')` from `@workspace/logger`, never `console`.
   - Use a constant message with values as properties.
   - Pass errors as `error`: `logger.error('Failed to save', { error, id })`.
   - Never log personal data, secrets, cookies, or query strings.
   - Use `error` level only for failures that need attention.
   - Read `docs/logging.md` before changing logging or observability settings.
-- Vars and bindings are declared in `cloudflare.config.ts` per mode; `.dev.vars` only sets the values of secrets
-  declared with `bindings.secret()`.
+- Vars and bindings are declared in `cloudflare.config.ts` per mode; `.dev.vars` only sets the values of secrets declared with `bindings.secret()`.
 - Unit tests live in `apps/web/test/`: `*.test.ts` runs in Node.js and `*.test.tsx` in jsdom.
   - Modules that import `cloudflare:workers` cannot be tested there: keep logic in plain functions.
-- Never create `apps/web/public/assets`: `/assets/` is reserved for hashed build output and cached as immutable. Use
-  another directory such as `public/images`.
+- Never create `apps/web/public/assets`: `/assets/` is reserved for hashed build output and cached as immutable. Use another directory such as `public/images`.
 
 ## Dependencies
 
@@ -139,31 +128,21 @@ Dependency versions are managed with pnpm catalog and checked with `syncpack`.
 
 Ask before adding dependencies; weigh the platform against a library:
 
-- Use the platform when it covers the need: Web APIs available in Workers (and widely supported browsers for client
-  code) with no polyfill or glue code.
-- Otherwise recommend a library rather than hand-rolling a substitute to avoid asking, especially for problems that
-  are hard to get right (accessibility, dates and time zones, parsing, security) or code that would need its own
-  tests to trust.
-- Recommend libraries that are widely used and maintained (prefer a release within about a year unless it is highly
-  stable), ship their own types, are ESM, work in Workers (or browsers for client code), have a permissive license and
-  few dependencies of their own. Prefer libraries the stack already uses.
+- Use the platform when it covers the need: Web APIs available in Workers (and widely supported browsers for client code) with no polyfill or glue code.
+- Otherwise recommend a library rather than hand-rolling a substitute to avoid asking, especially for problems that are hard to get right (accessibility, dates and time zones, parsing, security) or code that would need its own tests to trust.
+- Recommend libraries that are widely used and maintained (prefer a release within about a year unless it is highly stable), ship their own types, are ESM, work in Workers (or browsers for client code), have a permissive license and few dependencies of their own. Prefer libraries the stack already uses.
 - In the recommendation, say why and what the platform-only alternative would cost.
 
 ## Agent skills
 
 - Skills in `.agents/skills` and `.claude/skills` are gitignored and restored from `skills-lock.json` (`skills` CLI).
-- Custom skills for this repo use the `cx-` prefix and are committed (`.gitignore` exceptions):
-  - files in `.agents/skills/cx-<name>/` (read by most agents)
-  - Claude Code reads `.claude/skills`: add a relative symlink
-    `.claude/skills/cx-<name>` → `../../.agents/skills/cx-<name>`
-  - never add them to `skills-lock.json`; read `docs/setup.md` before adding a custom skill
-- Prefer instructions in `SKILL.md` that an agent follows over scripts to maintain; add a script only for work that must
-  be exact or repeatable.
+- Custom skills for this repo use the `cx-` prefix and are committed in `.agents/skills/cx-<name>/` with a `.claude/skills` symlink; never add them to `skills-lock.json`. Read "Custom skills" in `docs/setup.md` before adding one.
+- Prefer instructions in `SKILL.md` that an agent follows over scripts to maintain; add a script only for work that must be exact or repeatable.
 
 ## Markdown
 
 - Biome formats and lints Markdown and YAML.
-  - `AGENTS.md`/`CLAUDE.md`, `docs/**`, and `.claude/**` are lint-only (not formatted) because Biome pads every table
-    column to its widest cell.
+  - `AGENTS.md`/`CLAUDE.md`, `docs/**`, `.agents/**`, and `.claude/**` are lint-only (not formatted) because Biome pads every table column to its widest cell.
+- Do not hard-wrap Markdown paragraphs or list items: keep each on a single line and let editors soft-wrap (`proseWrap: "never"` in `biome.jsonc` unwraps formatted files; lint-only files rely on this rule).
 - In docs meant for people, prefer lists over very wide tables.
 - Use a trailing `\` for hard line breaks, not trailing spaces (trailing whitespace is trimmed).

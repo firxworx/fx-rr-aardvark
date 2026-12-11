@@ -15,6 +15,4 @@ Refer to [docs/seo.md](../../docs/seo.md) for usage.
 
 ## Implementation
 
-The implementation uses React 19 `<title>`, `<meta>`, and `<link>` elements, which React hoists into `<head>`, and
-renders JSON-LD as a `<script type="application/ld+json">` element in `<body>`. Route `meta` exports are not used for
-these tags (the root still renders `<Meta />` for other tags).
+The implementation uses React 19 `<title>`, `<meta>`, and `<link>` elements, which React hoists into `<head>`, and renders JSON-LD as a `<script type="application/ld+json">` element in `<body>`. Route `meta` exports are not used for these tags (the root still renders `<Meta />` for other tags).
