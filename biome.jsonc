@@ -69,7 +69,8 @@
     },
     "formatter": {
       "enabled": true,
-      "proseWrap": "preserve",
+      // one line per paragraph and list item (editors soft-wrap); `\` hard breaks are kept
+      "proseWrap": "never",
       // fenced code blocks are formatted per the matching language config (e.g. javascript)
       "formatEmbeds": true
     },

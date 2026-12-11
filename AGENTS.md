@@ -162,7 +162,7 @@ Ask before adding dependencies; weigh the platform against a library:
 ## Markdown
 
 - Biome formats and lints Markdown and YAML.
-  - `AGENTS.md`/`CLAUDE.md`, `docs/**`, and `.claude/**` are lint-only (not formatted) because Biome pads every table
-    column to its widest cell.
+  - `AGENTS.md`/`CLAUDE.md`, `docs/**`, `.agents/**`, and `.claude/**` are lint-only (not formatted) because Biome pads every table column to its widest cell.
+- Do not hard-wrap Markdown paragraphs or list items: keep each on a single line and let editors soft-wrap (`proseWrap: "never"` in `biome.jsonc` unwraps formatted files; lint-only files rely on this rule).
 - In docs meant for people, prefer lists over very wide tables.
 - Use a trailing `\` for hard line breaks, not trailing spaces (trailing whitespace is trimmed).
