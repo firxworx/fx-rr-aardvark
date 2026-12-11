@@ -56,7 +56,7 @@ Non-negotiable invariants:
 ## Commands
 
 - `pnpm dev` / `pnpm --filter web dev`
-  - Stop it with Ctrl+C or `kill <pid>` (SIGTERM). Never SIGKILL it (`kill -9`, `fuser -k`, `kill-port`): its `workerd` child survives as an orphan. If port 5173 is busy, check what owns it first. To clean up orphans, run `pkill -f "$PWD/node_modules/.*/bin/workerd"` from the repo root: it matches only this repo's `workerd` (with `$PWD` written out it would also match the shell running it).
+  - Stop it with Ctrl+C or `kill <pid>` (SIGTERM). Never SIGKILL it (`kill -9`, `fuser -k`, `kill-port`): its `workerd` child survives as an orphan. If port 5173 is busy, check what owns it first; `pnpm kill:port <port>` sends SIGTERM to the owner, so it is safe for the dev server. To clean up orphans, run `pkill -f "$PWD/node_modules/.*/bin/workerd"` from the repo root: it matches only this repo's `workerd` (with `$PWD` written out it would also match the shell running it).
 - `pnpm check` — biome lint + format (run before considering any task done)
 - `pnpm typecheck`
 - `pnpm test` — vitest
