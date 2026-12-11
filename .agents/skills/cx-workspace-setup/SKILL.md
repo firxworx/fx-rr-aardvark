@@ -51,7 +51,7 @@ description: Set up this template for a new project - workspace and app name, de
 5. Verify: `pnpm typegen`, `pnpm check`, `pnpm typecheck`, `pnpm test`; offer `pnpm test:e2e` (the expected titles come from `APP_NAME`). Show `git status`: `cloudflare.config.ts` is committed with the other changes.
 6. If the name or a domain changed, offer to make a matching `og-default.png` with the `cx-og-image` skill (`.agents/skills/cx-og-image/SKILL.md`).
 7. List what is left (do not change it):
-   - pass the secrets of each environment with the first deploy (`--secrets-file`): refer to "Secrets" in `docs/setup.md` (the user runs it)
+   - pass the secrets of each environment with the first deploy (`--secrets-file`): refer to "Deployed Secrets" in `docs/environment.md` (the user runs it)
    - the rest of "Project Identity" in `docs/checklist.md`: favicons, demo content (home page, example route, `GITHUB_REPO_URL` in `apps/web/app/routes/(site)/index/components/sections.tsx`), license, a README for the project, `compatibilityDate`
    - "Domain and DNS" in `docs/checklist.md` for a custom domain
 

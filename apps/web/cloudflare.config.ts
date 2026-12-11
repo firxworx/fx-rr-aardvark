@@ -19,7 +19,7 @@ const PREVIEW_SITE_URL = 'https://aardvark-web-preview.bitcurve.workers.dev'
  * - any other mode uses the production values, including `vite preview` and e2e tests
  *
  * Vars are set here for every mode. Local secrets come from `.dev.vars` (refer to `.dev.vars.example`) and deployed
- * secrets are set with `cf workers secrets` (refer to `docs/setup.md`).
+ * secrets are set with `cf workers secrets` (refer to `docs/environment.md`).
  *
  * @see https://developers.cloudflare.com/cf/projects/cloudflare-config/
  */

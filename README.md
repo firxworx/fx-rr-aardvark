@@ -93,7 +93,7 @@ pnpm deploy           # build and deploy production worker
 pnpm deploy:preview   # build and deploy preview worker
 ```
 
-Refer to the `build` and `deploy*` scripts in `apps/web/package.json` and Environments in [docs/setup.md](./docs/setup.md#environments).
+Refer to the `build` and `deploy*` scripts in `apps/web/package.json` and [docs/environment.md](./docs/environment.md) for environments and secrets.
 
 Review [docs/checklist.md](./docs/checklist.md) before deploying a project to production.
 

@@ -31,9 +31,9 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 
 ## Environments and Secrets
 
-- [ ] **[included]** Preview environment deploys as its own worker ([setup.md](./setup.md))
+- [ ] **[included]** Preview environment deploys as its own worker ([environment.md](./environment.md))
 - [ ] **[included]** Environment variables are validated at startup; deploy fails if a required secret is not set
-- [ ] Set secrets for each environment with different values; declare new secrets with `bindings.secret()` in `cloudflare.config.ts` and add them to the schema in `app/env.server.ts`
+- [ ] Set secrets for each environment with different values (refer to [environment.md](./environment.md))
 - [ ] Use separate resources (D1, KV, R2, queues) for each environment
 - [ ] Restrict access to non-production environments (e.g. Cloudflare Access)
 - [ ] Plan how to rotate each secret (cookie `secrets` accepts multiple: the first signs and all verify)

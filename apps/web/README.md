@@ -20,7 +20,7 @@ Key configuration files:
 
 - `react-router.config.ts`
 - `vite.config.ts`
-- `cloudflare.config.ts` - Worker configuration for each mode (refer to [docs/setup.md](../../docs/setup.md#environments))
+- `cloudflare.config.ts` - Worker configuration for each mode (refer to [docs/environment.md](../../docs/environment.md))
 
 ## Unit Tests
 

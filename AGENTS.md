@@ -100,6 +100,7 @@ Deploys with the `cf` CLI; the app's Worker config is `apps/web/cloudflare.confi
 - Environment awareness: do not rely on `import.meta.env.PROD` or `NODE_ENV` to distinguish Cloudflare environments
   - use explicit `ENVIRONMENT` var from the Worker env (set per mode in `cloudflare.config.ts`).
 - Any Cloudflare bindings (D1, R2, Queues, KV, etc) should come from context; never import them globally.
+- Read `docs/environment.md` before adding a variable, secret, binding, or environment.
 - Environment variables: read validated values with `context.get(envContext)` (set in `workers/app.ts`).
   - Never import `env` from `cloudflare:workers` in app code.
   - Never create values or clients from secrets at module scope: an isolate may be reused after a secret changes.
