@@ -31,7 +31,7 @@ logger.error('Failed to send message', { error, formId })
 
 Workers Logs has fewer levels: `trace` is logged as `debug`, `warning` as `warn`, and `fatal` as `error`.
 
-Do not log expected outcomes as errors, such as invalid input or a page that does not exist: bots cause many of them.
+Do not log expected outcomes as errors, e.g. invalid input or page does not exist: bots cause many of them.
 
 `LOG_LEVEL` sets the lowest level to log. Set it for each mode in `cloudflare.config.ts` (`debug` for development, `info` otherwise).
 
