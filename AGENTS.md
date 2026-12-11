@@ -2,7 +2,7 @@
 
 pnpm workspace (monorepo) deployed to Cloudflare Workers.
 
-Prefer `pnpm dlx` instead of `npx` for one-off `pnpm` commands; `npx` is still OK if necessary.
+Prefer `pnpm dlx` (or its alias `pnx`) instead of `npx` for one-off commands; `npx` is still OK if necessary.
 
 Ignore contents of `docs.draft/` directory if it exists.
 
@@ -38,9 +38,8 @@ All packages are under `@workspace/` namespace e.g. `@workspace/ui` shared compo
    - **Never import `react` or `react-router`.**
    - Vitest runs in `environment: 'node'`.
 2. **Tier 2 — UI & React Router app kits** (`@workspace/ui`, `@workspace/rr`, `@workspace/seo`):
-   - `@workspace/ui`: reusable Base UI + Tailwind v4 components and global styles. No server code, cookies, actions, or app middleware.
-   - `@workspace/rr`: shared React Router middleware, server helpers, hooks, and framework primitives. **No Tailwind-styled UI components.**
-   - `@workspace/seo`: SEO metadata resolution, canonical URLs, JSON-LD, `<DocumentSeo>`, and `<ErrorSeo>`.
+   - `@workspace/ui`: no server code, cookies, actions, or app middleware.
+   - `@workspace/rr`: **no Tailwind-styled UI components.**
    - **Vertical graduation rule:** create a separate top-level package (like `@workspace/seo` or a future `@workspace/auth`) only when a concern has a substantial, self-contained API surface (multiple cohesive modules, dedicated schemas/types, or distinct dependencies) that would dominate `@workspace/rr`.
 3. **Tier 3 — Apps** (`apps/*`):
    - Composition root and product code: Worker entrypoint (`workers/app.ts`), `entry.{client,server}.tsx`, `root.tsx`, `env.server.ts`, `context.server.ts`, `cloudflare.config.ts`, `routes.ts` + route modules, app chrome (`AppLayout`, `ThemeSelector`, `ErrorBoundary`), and product features.
