@@ -36,11 +36,10 @@ them (it only gets the bindings declared in `cloudflare.config.ts`).
 Your account ID can also be specified via `accountId` in `cloudflare.config.ts` however this also exposes it in the
 repository.
 
-## Development Environment
+## Setup Options
 
-Set `SITE_URL` and `PREVIEW_SITE_URL` in `apps/web/cloudflare.config.ts` to the URLs the
-app is served from: your custom domain, or `https://<worker_name>.<subdomain>.workers.dev` (the preview worker is
-`<worker_name>-preview`).
+Every option sets the site URLs (`SITE_URL` and `PREVIEW_SITE_URL`) that the app is served from: your custom domain, or
+`https://<worker_name>.<subdomain>.workers.dev` (the preview worker is `<worker_name>-preview`).
 
 The `cf` CLI does not have a command that shows your `workers.dev` subdomain. You can find it:
 
@@ -150,11 +149,7 @@ If you do not use Claude Code you can safely delete `CLAUDE.md` and the `.claude
 
 ## Customization
 
-Review the react-router application config files:
-
-- `apps/web/react-router.config.ts`
-- `apps/web/vite.config.ts`
-- `apps/web/cloudflare.config.ts` (Cloudflare worker configuration)
+Review the application configuration files listed in [apps/web/README.md](../apps/web/README.md#config).
 
 Customize the application:
 
@@ -179,7 +174,7 @@ build):
 - `pnpm --filter web run deploy:version` - upload a production version without deploying it (refer to
   [checklist.md](./checklist.md))
 
-`CLOUDFLARE_ENV` no longer selects an environment: use `--mode` when building.
+Wrangler's `--env` and `CLOUDFLARE_ENV` (in Cloudflare docs) do not apply: build with `--mode`.
 
 To add an environment:
 
@@ -190,11 +185,8 @@ To add an environment:
 
 ## Secrets
 
-### Explicit Declaration
-
 Secrets are declared with `bindings.secret()` in `cloudflare.config.ts` and their values are set outside it. A deploy
-fails by design when a declared secret is not set. `apps/web/workers/app.ts` validates secrets and variables with the
-schema in `apps/web/app/env.server.ts`.
+fails by design when a declared secret is not set.
 
 Locally, only the values of declared secrets are loaded from `.dev.vars` (or `.dev.vars.<mode>` when it exists, instead
 of `.dev.vars`).
@@ -205,22 +197,22 @@ values.
 
 Generated types (`pnpm typegen`) include the declared bindings only.
 
-### Working with Secrets & Environment Variables
+`apps/web/workers/app.ts` validates secrets and variables with the schema in `apps/web/app/env.server.ts` when the
+worker starts, so a deploy or the dev server fails with a message that names each invalid variable. Loaders, actions,
+and middleware read the validated values with `context.get(envContext)`.
 
-`apps/web/workers/app.ts` validates environment variables when the worker starts, so a deploy or the dev server fails
-with a message that names each invalid variable. Loaders, actions, and middleware read the validated values with
-`context.get(envContext)`.
+### Module Scope
 
 Anything that holds a secret or variable should be created when handling a request instead of in module scope, e.g.
-not `const client = new ApiClient(env.API_KEY)` at the top of a file.
-
-Details regarding module scope, env caching, and the Cloudflare workers runtime:
+not `const client = new ApiClient(env.API_KEY)` at the top of a file:
 
 - module scope runs once per isolate (an instance of the worker that handles many requests)
 - when only secrets or variables change (`cf workers secrets update` or the dashboard), Cloudflare may keep using
   isolates that are already running, so a value created at module scope keeps the previous secret
 - the `env` of each request has the new values: `workers/app.ts` parses it for each request, and the toast middleware
   creates its cookie storage for each request
+
+### Deployed Secrets
 
 Use a different value for each environment. `cf` cannot set a secret on a worker that does not exist yet: pass the
 secrets of the first deploy of each worker in a file (`.env` or JSON format) kept outside the repository, e.g. from
@@ -239,14 +231,6 @@ openssl rand -base64 32 | pnpm exec cf workers secrets update TOAST_COOKIE_SECRE
 ```
 
 Use `<worker_name>-preview` for the preview worker.
-
-## Development
-
-Run the dev server from workspace root:
-
-```bash
-pnpm dev
-```
 
 ## Additional Considerations
 
