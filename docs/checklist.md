@@ -120,7 +120,7 @@ Health checks and external monitoring:
 
 ## Quality
 
-- [ ] **[included]** Hashed assets are cached as immutable (`/assets/*` in `public/_headers`); never create `public/assets/`
+- [ ] **[included]** Hashed assets are cached as immutable (`/assets/*` in `public/_headers`)
 - [ ] Set a budget for Core Web Vitals and measure with real user data
 - [ ] Set cache headers for public responses; purge as required
 - [ ] Optimize images: dimensions, formats, lazy loading
