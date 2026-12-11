@@ -93,6 +93,11 @@ export default [
 ] satisfies RouteConfig
 ```
 
+## After Adding a Route
+
+- Add the paths of public pages to `SITEMAP_INCLUDE_PATHS` in `app/constants.ts`.
+- Disallow routes that should not be crawled (e.g. `/actions/`) in `app/routes/robots.txt.ts`.
+
 ## Static Analysis (`knip`)
 
 Knip's React Router plugin resolves `app/root.tsx`, `app/entry.{client,server}.tsx`, and every route file referenced by `app/routes.ts`, so `knip.jsonc` needs no broad `app/routes/**` entry glob (which fs-routes would need, at the risk of false positives). Always pass route file paths as static string literals in `app/routes.ts` so knip can resolve them.

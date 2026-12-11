@@ -47,4 +47,4 @@ Routes are configured explicitly in `app/routes.ts` following the naming and lay
 
 `/health` reports the environment and the deployed version (`CF_VERSION_METADATA` binding in `cloudflare.config.ts`) for uptime monitoring.
 
-When adding routes, update `SITEMAP_INCLUDE_PATHS` (`app/constants.ts`) and `app/routes/robots.txt.ts`, which disallows routes that should not be crawled (e.g. `/actions/`).
+When adding routes, also update the sitemap and `robots.txt` (refer to [After Adding a Route](../../docs/routing.md#after-adding-a-route)).
