@@ -38,7 +38,7 @@ Do not log expected outcomes as errors, such as invalid input or a page that doe
 
 `LOG_LEVEL` is read when the worker starts: if changed via dashboard or API (without a deploy), any isolates that are already running may keep the previous level for a while.
 
-## Request context
+## Request Context
 
 Workers Logs adds details of the request to each log: method, path, URL without the query string
 (`$workers.event.request`), and the Ray ID (`$metadata.rayId`, which matches the `cf-ray` response header). Do not add
@@ -49,7 +49,7 @@ To add properties to all logs of a block of code (e.g. the ID of the signed-in u
 
 Paths are logged. Do not put personal data or secrets in paths.
 
-## What is logged
+## What Is Logged
 
 - `handleError` in `entry.server.tsx`: errors of loaders, actions, middleware, and rendering. It skips aborted requests,
   4xx errors of react-router, and rejected cross-origin requests.
@@ -60,7 +60,7 @@ Paths are logged. Do not put personal data or secrets in paths.
 - Validation of environment variables in `workers/app.ts` throws instead of logging because it runs before LogTape is
   configured. Invalid environment variables cause a deploy to fail by design.
 
-## How it works
+## How It Works
 
 `packages/logger` (`@workspace/logger`):
 
@@ -85,17 +85,17 @@ The console sink is synchronous so there is nothing to flush. Before adding a si
 Settings are in `worker.observability` of `cloudflare.config.ts`.
 
 - **[Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)** stores logs for up to
-  seven days and can be searched in the dashboard. `head_sampling_rate` is `1`: every request is logged. A lower rate
+  seven days and can be searched in the dashboard. `headSamplingRate` is `1`: every request is logged. A lower rate
   reduces cost but drops all logs of a request, including errors.
-- **`redact_query_string`** is on: query strings often contain tokens, email addresses, and search terms. Cloudflare
+- **`redactQueryString`** is on: query strings often contain tokens, email addresses, and search terms. Cloudflare
   records the URL of each request, so this cannot be prevented in code. Turn it off only if the app never has such values
   in query strings. It does not change paths or what the app logs.
 - **[Issues](https://developers.cloudflare.com/workers/observability/issues/)** is on: it groups uncaught errors, `5xx`
   responses, and error logs, and can send notifications
   ([automations](https://developers.cloudflare.com/workers/observability/issues/automations/)).
   - Each issue shows "No application context found" until the app adds user, account, or session IDs to the active
-    trace span with `tracing.getActiveSpan()` from `cloudflare:workers`. It requires tracing (`observability.traces`),
-    which incurs costs: refer to
+    trace span with `tracing.getActiveSpan()` from `cloudflare:workers`. It requires tracing (`traces` in
+    `worker.observability`), which incurs costs: refer to
     [Add application context](https://developers.cloudflare.com/workers/observability/issues/investigate/#add-application-context).
 - **[Source maps](https://developers.cloudflare.com/workers/observability/source-maps/)** are uploaded by default. Issues
   shows stacks with source files; Workers Logs shows them as logged (minified).
@@ -103,16 +103,16 @@ Settings are in `worker.observability` of `cloudflare.config.ts`.
 
 ### Cost
 
-From December 1, 2026 Cloudflare charges by GB ingested and stored
+Since December 1, 2026 Cloudflare charges by GB ingested and stored
 ([pricing](https://developers.cloudflare.com/observability/pricing/)). Logs, traces, and Issues share the allowance of the
 account. The Issues page says that Issues is free during its beta: check both before relying on it.
 
-- Each request has an invocation log in addition to the logs of the app. `logs.invocation_logs: false` turns them off, and
+- Each request has an invocation log in addition to the logs of the app. `logs.invocationLogs: false` turns them off, and
   then there is no record of requests unless the app logs them.
 - Free accounts stop ingesting logs for the day when they reach the limit. Paid accounts are charged.
-- To reduce cost: raise `LOG_LEVEL`, log less in code that runs often, then lower `head_sampling_rate`.
+- To reduce cost: raise `LOG_LEVEL`, log less in code that runs often, then lower `headSamplingRate`.
 
-### Export and long-term storage
+### Export and Long-Term Storage
 
 Not set up by the starter:
 

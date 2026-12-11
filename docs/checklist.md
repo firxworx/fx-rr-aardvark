@@ -36,7 +36,8 @@ Delete what does not apply. Items marked **[included]** are provided by the star
 
 - [ ] **[included]** Preview environment deploys as its own worker ([setup.md](./setup.md))
 - [ ] **[included]** Environment variables are validated at startup; deploy fails if a required secret is not set
-- [ ] Set secrets for each environment with different values; list new secrets in `secrets.required`
+- [ ] Set secrets for each environment with different values; declare new secrets with `bindings.secret()` in
+  `cloudflare.config.ts` and add them to the schema in `app/env.server.ts`
 - [ ] Use separate resources (D1, KV, R2, queues) for each environment
 - [ ] Restrict access to non-production environments (e.g. Cloudflare Access)
 - [ ] Plan how to rotate each secret (cookie `secrets` accepts multiple: the first signs and all verify)
@@ -86,12 +87,12 @@ If the project stores data:
 
 Refer to [logging.md](./logging.md).
 
-- [ ] **[included]** Workers Logs is enabled and every request is logged (`head_sampling_rate`)
-- [ ] **[included]** Structured (JSON) logs with the request ID, method, and path
-- [ ] **[included]** Query strings are removed from logged URLs (`redact_query_string`)
+- [ ] **[included]** Workers Logs is enabled and every request is logged (`headSamplingRate`)
+- [ ] **[included]** Structured (JSON) logs with the Ray ID, method, and path
+- [ ] **[included]** Query strings are removed from logged URLs (`redactQueryString`)
 - [ ] **[included]** Workers Issues is enabled: errors and 5xx responses are grouped. It may incur costs.
 - [ ] Set up notifications for Issues (automations)
-- [ ] Estimate the cost of logs at expected traffic; review `LOG_LEVEL` and `head_sampling_rate`
+- [ ] Estimate the cost of logs at expected traffic; review `LOG_LEVEL` and `headSamplingRate`
 - [ ] Do not log personal data, tokens, or cookies; check that paths do not contain sensitive information
 - [ ] Workers Logs are kept for up to seven days: export logs if they must be kept longer (OpenTelemetry or Logpush)
 - [ ] **[included]** Client errors caught by react-router and react are logged by `reportClientError()`
@@ -109,7 +110,8 @@ Health checks and external monitoring:
 
 ## CI and Release
 
-- [ ] **[included]** CI runs lint, dependency version checks, typecheck, unit tests, build, and smoke tests
+- [ ] **[included]** CI runs lint, dependency version checks, unused code checks (knip), typecheck, unit tests, build,
+  and smoke tests
 - [ ] **[included]** Dependencies must be at least one day old (`minimumReleaseAge`); CI actions are pinned to a commit
 - [ ] Add smoke tests for critical paths of the project (`apps/web/e2e`)
 - [ ] Protect the main branch: require a pull request and the CI check
