@@ -137,7 +137,7 @@ Add any of the following to `zRouteSeo` (`src/schema.ts`), `resolveSeo()` (`src/
 - other meta tags such as `article:published_time` and `article:tag` (a route `meta` export can also render tags that
   `<DocumentSeo />` does not)
 - robots directives other than `noindex` (e.g. `nofollow`, `max-image-preview:large`)
-- values that are site-wide only: site name, `og:locale`, and the X handle of the site (no `twitter:creator`)
+- per-route site name, `og:locale`, or X handle (`twitter:creator`): these values are site-wide only
 - types for JSON-LD nodes: [`schema-dts`](https://github.com/google/schema-dts) (types only, a dev dependency) e.g.
   `satisfies BlogPosting`
 - a sitemap generated from the routes manifest: the included sitemap lists the paths of `SITEMAP_INCLUDE_PATHS` in
