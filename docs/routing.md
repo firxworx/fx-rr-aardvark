@@ -1,35 +1,33 @@
 # React Router Routing Conventions
 
-## Philosophy
+React Router apps in the workspace use explicit routing configuration defined in `app/routes.ts`.
 
-Each app uses **explicit configuration-based routing** in `app/routes.ts` (`@react-router/dev/routes`) — `@react-router/fs-routes` is not installed.
+A strict custom naming & organization convention is followed for modules under `app/routes/` so the file tree communicates URL structure, nesting, layouts, dynamic params, and resource routes at a glance.
 
-Because `routes.ts` does not enforce filenames, files under `app/routes/` follow a **strict naming and folder convention** so that:
+Always keep module file paths and `app/routes.ts` entries in agreement for maintainability.
 
-1. `app/routes.ts` is the single source of truth for the route tree, layouts, route ordering, and pathname constants.
-2. Browsing `app/routes/` in an editor still communicates URL structure, nesting, layouts, dynamic params, and resource routes at a glance.
-3. Static analysis (`knip`) resolves exact route entrypoints from `app/routes.ts` instead of treating every file under `app/routes/**` as an entry, catching dead files and unused exports in co-located route components.
+## Naming & Layout Convention Rules
 
-When adding, renaming, or moving a route, **always keep the file path and its `app/routes.ts` entry in agreement**.
-
-## Naming & Layout Rules
+The convention has similarities to the file route conventions of `@react-router/fs-routes` for familiarity however is it is revised to ensure consistent output from coding agents.
 
 ### 1. Pathless Layout Groups: `(group)/`
 
 - Wrap a folder name in parentheses for a **pathless group** that shares layout chrome or middleware without adding a URL segment (e.g. `(site)/`, `(app)/`, `(auth)/`).
-- Its layout route is `_layout.tsx` inside the group folder:
+- Its layout route is `_layout.tsx` inside the group folder, e.g.
   - `routes/(site)/_layout.tsx` wraps public site routes with `<AppLayout>` and `<RouteTransition>`.
   - `routes/(auth)/_layout.tsx` can wrap `/login`, `/signup`, `/reset-password` with centered auth chrome.
-- **Shell & glob caveat:** Parentheses are special in both shells and glob engines (Biome, `knip`, Vitest treat `(...)` as grouping). Single-quote paths containing `(group)` in shell commands, and escape parentheses or use `**` when writing glob patterns that must match inside a group folder.
+
+**Shell & glob caveat:** Parentheses are special in both shells and glob engines (Biome, `knip`, Vitest treat `(...)` as grouping). Single-quote paths containing `(group)` in shell commands, and escape parentheses or use `**` when writing glob patterns that must match inside a group folder.
 
 ### 2. URL Segments & Hierarchy: Folders First
 
-- **Use folders for URL hierarchy** in UI routes:
-  - `routes/(site)/posts/_layout.tsx` → layout for `/posts/*`
-  - `routes/(site)/posts/index.tsx` → `/posts`
-  - `routes/(site)/posts/$slug.tsx` → `/posts/:slug`
-  - `routes/(site)/posts/new.tsx` → `/posts/new` (static sibling overrides `$slug`)
-- **Dot-separated UI filenames** are only used for occasional single leaf routes that do not warrant a nested folder (e.g. `routes/(site)/docs.$.tsx` → `/docs/*`). Do not create both a folder and dot-separated files for the same URL prefix.
+**Use folders for URL hierarchy** in UI routes:
+- `routes/(site)/posts/_layout.tsx` → layout for `/posts/*`
+- `routes/(site)/posts/index.tsx` → `/posts`
+- `routes/(site)/posts/$slug.tsx` → `/posts/:slug`
+- `routes/(site)/posts/new.tsx` → `/posts/new` (static sibling overrides `$slug`)
+
+**Dot-separated UI filenames** are only used for occasional single leaf routes that do not warrant a nested folder (e.g. `routes/(site)/docs.$.tsx` → `/docs/*`). Do not create both a folder and dot-separated files for the same URL prefix.
 
 ### 3. Single-File Routes vs. Co-Located Route Folders
 
@@ -57,8 +55,10 @@ Leading `_` is reserved for files with a special framework role (never for `fs-r
 
 ### 6. Resource Routes (No Default Component)
 
-- Resource routes export `loader` and/or `action` and **no default React component**, so they use `.ts` (never `.tsx`).
-- Flat resource routes live directly under `app/routes/` using **bare dots** — never `[.]` bracket syntax:
+In react-router, _resource routes_ export `loader` and/or `action` and no default React component so they don't render any UI. Examples include API routes, dynamic robots.txt, etc. Modules typically have `.ts` extension.
+
+Flat resource routes live directly under `app/routes/` using **bare dots** — never `[.]` bracket syntax of fs-routes.
+
   - `routes/health.ts` → `/health`
   - `routes/robots.txt.ts` → `/robots.txt`
   - `routes/sitemap.xml.ts` → `/sitemap.xml`
@@ -82,7 +82,7 @@ import { index, layout, type RouteConfig, route } from '@react-router/dev/routes
 
 import { APP_ACTIONS_THEME_PATHNAME } from '@workspace/rr/theme'
 
-// React Router route paths are relative (no leading slash)
+// react-router route paths are relative (no leading slash)
 const toRoutePath = (pathname: string): string => pathname.replace(/^\/+/, '')
 
 export default [
@@ -105,6 +105,8 @@ export default [
 
 ## Static Analysis (`knip`)
 
-Knip's React Router plugin resolves `app/root.tsx`, `app/entry.{client,server}.tsx`, `app/routes.ts`, and every route file referenced by `app/routes.ts` automatically, so `knip.jsonc` does **not** need a broad `app/routes/**/*.{ts,tsx}` entry glob.
+An advantage of an explicit configuration is for static analysis tools like `knip` to resolve exact route entrypoints from a single source of truth in `app/routes.ts`.
 
-Because only route modules registered in `app/routes.ts` are treated as entrypoints, Knip detects unused files and unused exports inside co-located route folders (e.g. `app/routes/(site)/index/components/`). Always pass route file paths as static string literals (e.g. `'routes/actions.theme.ts'`) in `app/routes.ts` so static analysis can resolve them.
+Knip's React Router plugin resolves `app/root.tsx`, `app/entry.{client,server}.tsx`, `app/routes.ts`, and every route file referenced by `app/routes.ts` automatically, so `knip.jsonc` does **not** need a broad `app/routes/**/*.{ts,tsx}` entry glob that it would with `@react-router/fs-routes` which risks false positives.
+
+Always pass route file paths as static string literals (e.g. `'routes/actions.theme.ts'`) in `app/routes.ts` so static analysis can resolve them.
