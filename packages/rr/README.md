@@ -14,7 +14,7 @@ and `apps/*` are scanned by Tailwind CSS).
 - `@workspace/rr/route-transition`: `RouteTransition` (keyed React `<ViewTransition>` boundary for route content)
 - `@workspace/rr/theme`: `THEME_MODES`, `zThemeMode`, `ThemeMode`, `DEFAULT_THEME_MODE`, `THEME_COOKIE_NAME`,
   `THEME_INPUT_NAME`, `THEME_FETCHER_KEY`, `APP_ACTIONS_THEME_PATHNAME`, `useTheme()`, `useResolvedTheme()`
-  - Must remain a single plain `.ts` file with no JSX and no relative imports so plain Node scripts (such as
+  - Must remain a single plain `.ts` file with no JSX and no extensionless relative imports so plain Node scripts (such as
     `apps/web/scripts/shot.ts`) can import it directly.
 - `@workspace/rr/toast`: `useServerToast()`, `AppToastMessage`, `UseServerToastOptions`
 

@@ -6,12 +6,15 @@ Add this package as a dev dependency to any apps/packages; do not extend config 
 
 ## Exported Configurations
 
-Refer to `files`/`exports` entries in `package.json`.
+Extend a configuration by its subpath export (e.g. `"extends": "@workspace/tsconfig/react-router"`); the files are in
+`configs/` (refer to `exports` in `package.json`).
 
-- `tsconfig.base.json`: Base TypeScript configuration for all projects
-- `tsconfig.react-library.json`: React component libraries and SPA apps
-- `tsconfig.react-router.json`: Configuration for React Router Framework (SSR) in Node or `nodejs_compat`
-- `tsconfig.worker.json`: Cloudflare Workers with `nodejs_compat` and Cloudflare Containers running node
+- `@workspace/tsconfig/base` (`tsconfig.base.json`): base configuration for all projects
+- `@workspace/tsconfig/react-library` (`tsconfig.react-library.json`): React component libraries and SPA apps
+- `@workspace/tsconfig/react-router` (`tsconfig.react-router.json`): React Router framework mode (SSR) in Node or
+  `nodejs_compat`
+- `@workspace/tsconfig/worker` (`tsconfig.worker.json`): Cloudflare Workers with `nodejs_compat` and Cloudflare
+  Containers running Node
 
 ## Extending Configurations
 
